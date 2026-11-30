@@ -269,8 +269,8 @@ MicroDuck의 학습 코드는 정책을 ONNX로 내보내고 실제 로봇의 �
 
 <figure class="tlv" id="tlv-4-policy-screenshots">
 <img src="/assets/images/2026-11-30-microduck/simulator-kicking.gif" data-static-src="/assets/images/2026-11-30-microduck/simulator-kicking.jpg" alt="공식 웹 시뮬레이터에서 발로 축구공을 차는 MicroDuck" loading="lazy" decoding="async"/>
-<button type="button" class="tlv-step-btn is-all" data-motion-toggle hidden>정지 화면 보기</button>
-<figcaption class="tlv-cap"><b>그림 3.</b> MicroDuck이 발로 찬 공이 굴러간다.</figcaption>
+<button type="button" class="tlv-step-btn is-all" data-motion-toggle hidden>캡처 보기</button>
+<figcaption class="tlv-cap"><b>그림 3.</b> 키보드로 MicroDuck의 기본 동작을 실행한다.</figcaption>
 </figure>
 
 <figure class="tlv" id="tlv-4-training-runtime">
@@ -408,7 +408,7 @@ PPO처럼 환경과 상호작용하며 학습하는 방식은 현재 정책으�
   var playing = false;
   function showMotion(value){
     playing = value; image.setAttribute('src', playing ? animatedSrc : staticSrc);
-    button.textContent = playing ? '정지 화면 보기' : '움짤 재생';
+    button.textContent = playing ? '캡처 보기' : '동작 보기';
     button.setAttribute('aria-pressed', playing ? 'true' : 'false');
     var link = image.closest('a'); if (link && root.contains(link)) link.setAttribute('href', image.getAttribute('src'));
   }
