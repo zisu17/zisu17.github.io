@@ -144,6 +144,10 @@ figure.tlv{display:block;padding:0}
 .tlv-term .ln.is-ok{color:#7ee2a0}.tlv-term .ln.is-err{color:#ff8b8b}.tlv-term .ln.is-dim{color:#8a8a8a}
 .tlv-term .p{color:#ff984e}
 .tlv-term.is-playing .ln{visibility:hidden}.tlv-term.is-playing .ln.is-shown{visibility:visible}
+/* 블로그 이미지 확대 래퍼가 탭과 캡션의 배치를 바꾸지 않도록 제한한다. */
+.tlv .tlv-panel>a,.tlv#tlv-4-policy-screenshots>a{display:block;float:none!important}
+.tlv .tlv-panel>a>figure,.tlv#tlv-4-policy-screenshots>a>figure{margin:0}
+.tlv img{display:block;margin:0;max-width:100%;height:auto}
 /* mobile */
 @media (max-width:600px){
 .tlv-compare{grid-template-columns:1fr}
