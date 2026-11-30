@@ -164,9 +164,9 @@ figure.tlv{display:block;padding:0}
 
 ## 1. 배경
 
-최근 젠슨 황이 GTC에서 MicroDuck을 시연한 영상이 화제가 되어 관심 있게 찾아봤다. 평소 피지컬 AI와 로봇에서 수집되는 센서 데이터에 관심이 있었는데, 오픈소스 소프트웨어를 기반으로 정해진 동작을 실행하는 데 그치지 않고 원하는 동작을 직접 학습시킬 수 있다는 점이 흥미로워 구매하게 되었다. 개인도 로봇을 직접 학습시키고 제어할 수 있다는 점에서 허깅페이스가 추구하는 피지컬 AI의 민주화가 조금씩 현실이 되어가는 것 같다.
+최근 젠슨 황이 GTC에서 MicroDuck을 시연한 영상이 화제가 되어 관심 있게 찾아봤다. 평소 피지컬 AI와 로봇에서 수집되는 센서 데이터에 관심이 있었는데 오픈소스 소프트웨어를 기반으로 정해진 동작을 실행하는 데 그치지 않고 원하는 동작을 직접 학습시킬 수 있다는 점이 흥미로워 구매하게 되었다.
 
-로봇 제어와 강화학습을 함께 공부하려고 모두의연구소의 [DR4R LAB](https://modulabs.co.kr/labs/885)에도 참여하게 됐다. 강화학습과 모방학습을 공부하고 실제 로봇에 적용해보는 모임이다.
+로봇 제어와 강화학습을 함께 공부하려고 모두의연구소의 [DR4R LAB](https://modulabs.co.kr/labs/885)에도 참여하게 됐다. MicroDuck으로 강화학습과 모방학습을 공부하고 실제 로봇에 적용해보는 모임이다. 개인도 로봇을 직접 학습시키고 제어할 수 있다는 점에서 허깅페이스가 추구하는 피지컬 AI의 민주화가 조금씩 현실이 되어가는 것 같다.
 
 아직 로봇을 배송받기 전이라 기다리는 동안 로봇 제어와 강화학습의 기초부터 공부해보려고 한다. 관절을 움직이는 명령이 어떻게 만들어지는지와 시뮬레이션에서 학습한 모델을 실제 로봇에 적용하는 과정이 궁금했다.
 
@@ -265,12 +265,12 @@ PPO(Proximal Policy Optimization)는 경험을 수집하는 단계와 정책을 
 
 MicroDuck의 학습 코드는 정책을 ONNX로 내보내고 실제 로봇의 실행 소프트웨어가 이 모델을 불러온다. 학습 환경은 [microduck_rl](https://github.com/pollen-robotics/microduck_rl)에 있고 로봇 실행 코드는 [microduck](https://github.com/pollen-robotics/microduck)에 있다.
 
-[공식 웹 시뮬레이터](https://huggingface.co/spaces/pollen-robotics/microduck-simulator)에서 MicroDuck의 기본 보행 동작을 실행해 볼 수 있다.
+[공식 웹 시뮬레이터](https://huggingface.co/spaces/pollen-robotics/microduck-simulator)에서 MicroDuck의 기본 동작을 실행해 볼 수 있다.
 
 <figure class="tlv" id="tlv-4-policy-screenshots">
-<img src="/assets/images/2026-11-30-microduck/simulator-walking.gif" data-static-src="/assets/images/2026-11-30-microduck/simulator-walking.png" alt="공식 웹 시뮬레이터에서 전진 명령에 따라 걷는 MicroDuck" loading="lazy" decoding="async"/>
+<img src="/assets/images/2026-11-30-microduck/simulator-kicking.gif" data-static-src="/assets/images/2026-11-30-microduck/simulator-kicking.jpg" alt="공식 웹 시뮬레이터에서 발로 축구공을 차는 MicroDuck" loading="lazy" decoding="async"/>
 <button type="button" class="tlv-step-btn is-all" data-motion-toggle hidden>정지 화면 보기</button>
-<figcaption class="tlv-cap"><b>그림 3.</b> 공식 웹 시뮬레이터에서 전진 명령에 따라 보행 정책을 실행한다.</figcaption>
+<figcaption class="tlv-cap"><b>그림 3.</b> MicroDuck이 발로 찬 공이 굴러간다.</figcaption>
 </figure>
 
 <figure class="tlv" id="tlv-4-training-runtime">
