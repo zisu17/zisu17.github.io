@@ -148,6 +148,7 @@ figure.tlv{display:block;padding:0}
 .tlv .tlv-panel>a,.tlv#tlv-4-policy-screenshots>a{display:block;float:none!important}
 .tlv .tlv-panel>a>figure,.tlv#tlv-4-policy-screenshots>a>figure{margin:0}
 .tlv img{display:block;margin:0;max-width:100%;height:auto}
+.tlv#tlv-4-policy-screenshots [data-motion-toggle]{margin-top:.6em}
 /* mobile */
 @media (max-width:600px){
 .tlv-compare{grid-template-columns:1fr}
@@ -163,7 +164,9 @@ figure.tlv{display:block;padding:0}
 
 ## 1. 배경
 
-최근 로봇 관련 제품을 찾아보다가 MicroDuck을 구매했다. 이미 만들어진 동작을 실행하는 것뿐 아니라 새로운 행동을 직접 학습시켜 실제 로봇에 적용해보고 싶었다.
+젠슨 황이 GTC 베를린 키노트에서 MicroDuck을 시연하는 걸 보고 관심이 생겼다. 로봇 자체도 궁금했지만 오픈소스 소프트웨어로 기본 동작을 실행해 보는 데 그치지 않고 원하는 동작을 직접 가르쳐 볼 수 있다는 점이 더 마음에 들어 주문했다.
+
+로봇 제어와 강화학습을 함께 공부하려고 모두의연구소의 [DR4R LAB](https://modulabs.co.kr/labs/885)에도 참여하게 됐다. 강화학습과 모방학습을 공부하고 실제 로봇에 적용해보는 모임이다.
 
 아직 로봇을 배송받기 전이라 기다리는 동안 로봇 제어와 강화학습의 기초부터 공부해보려고 한다. 관절을 움직이는 명령이 어떻게 만들어지는지와 시뮬레이션에서 학습한 모델을 실제 로봇에 적용하는 과정이 궁금했다.
 
@@ -265,7 +268,8 @@ MicroDuck의 학습 코드는 정책을 ONNX로 내보내고 실제 로봇의 �
 공개된 정책은 [공식 웹 시뮬레이터](https://huggingface.co/spaces/pollen-robotics/microduck-simulator)에서도 실행해볼 수 있다. 캡처는 제공된 정책에 전진 명령을 입력해 보행 동작을 실행한 화면이며 직접 학습한 모델의 결과는 아니다.
 
 <figure class="tlv" id="tlv-4-policy-screenshots">
-<img src="/assets/images/2026-11-30-microduck/simulator-walking.png" alt="공식 웹 시뮬레이터에서 전진 명령에 따라 걷는 MicroDuck"/>
+<img src="/assets/images/2026-11-30-microduck/simulator-walking.gif" data-static-src="/assets/images/2026-11-30-microduck/simulator-walking.png" alt="공식 웹 시뮬레이터에서 전진 명령에 따라 걷는 MicroDuck" loading="lazy" decoding="async"/>
+<button type="button" class="tlv-step-btn is-all" data-motion-toggle hidden>정지 화면 보기</button>
 <figcaption class="tlv-cap"><b>그림 3.</b> 공식 웹 시뮬레이터에서 전진 명령에 따라 보행 정책을 실행한다.</figcaption>
 </figure>
 
@@ -393,5 +397,25 @@ PPO처럼 환경과 상호작용하며 학습하는 방식은 현재 정책으�
   }
   function init(){ each('.tlv-tabs', tabs); each('.tlv-steps', steps); each('.tlv-term', term); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<script>
+(function(){
+  var root = document.getElementById('tlv-4-policy-screenshots'); if (!root) return;
+  var image = root.querySelector('img'), button = root.querySelector('[data-motion-toggle]');
+  var animatedSrc = image.getAttribute('src'), staticSrc = image.getAttribute('data-static-src');
+  var playing = false;
+  function showMotion(value){
+    playing = value; image.setAttribute('src', playing ? animatedSrc : staticSrc);
+    button.textContent = playing ? '정지 화면 보기' : '움짤 재생';
+    button.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    var link = image.closest('a'); if (link && root.contains(link)) link.setAttribute('href', image.getAttribute('src'));
+  }
+  button.hidden = false;
+  button.addEventListener('click', function(){ showMotion(!playing); });
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  showMotion(!(reduced && reduced.matches));
+  if (reduced && reduced.addEventListener) reduced.addEventListener('change', function(event){ if (event.matches) showMotion(false); });
 })();
 </script>
