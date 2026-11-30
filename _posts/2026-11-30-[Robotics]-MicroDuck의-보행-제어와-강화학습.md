@@ -164,7 +164,7 @@ figure.tlv{display:block;padding:0}
 
 ## 1. 배경
 
-젠슨 황이 GTC 베를린 키노트에서 MicroDuck을 시연하는 걸 보고 관심이 생겼다. 로봇 자체도 궁금했지만 오픈소스 소프트웨어로 기본 동작을 실행해 보는 데 그치지 않고 원하는 동작을 직접 가르쳐 볼 수 있다는 점이 더 마음에 들어 주문했다.
+최근 젠슨 황이 GTC에서 MicroDuck을 시연한 영상이 화제가 되어 관심 있게 찾아봤다. 평소 피지컬 AI와 로봇에서 수집되는 센서 데이터에 관심이 있었는데, 오픈소스 소프트웨어를 기반으로 정해진 동작을 실행하는 데 그치지 않고 원하는 동작을 직접 학습시킬 수 있다는 점이 흥미로워 구매하게 되었다. 개인도 로봇을 직접 학습시키고 제어할 수 있다는 점에서 허깅페이스가 추구하는 피지컬 AI의 민주화가 조금씩 현실이 되어가는 것 같다.
 
 로봇 제어와 강화학습을 함께 공부하려고 모두의연구소의 [DR4R LAB](https://modulabs.co.kr/labs/885)에도 참여하게 됐다. 강화학습과 모방학습을 공부하고 실제 로봇에 적용해보는 모임이다.
 
@@ -265,7 +265,7 @@ PPO(Proximal Policy Optimization)는 경험을 수집하는 단계와 정책을 
 
 MicroDuck의 학습 코드는 정책을 ONNX로 내보내고 실제 로봇의 실행 소프트웨어가 이 모델을 불러온다. 학습 환경은 [microduck_rl](https://github.com/pollen-robotics/microduck_rl)에 있고 로봇 실행 코드는 [microduck](https://github.com/pollen-robotics/microduck)에 있다.
 
-공개된 정책은 [공식 웹 시뮬레이터](https://huggingface.co/spaces/pollen-robotics/microduck-simulator)에서도 실행해볼 수 있다. 캡처는 제공된 정책에 전진 명령을 입력해 보행 동작을 실행한 화면이며 직접 학습한 모델의 결과는 아니다.
+[공식 웹 시뮬레이터](https://huggingface.co/spaces/pollen-robotics/microduck-simulator)에서 MicroDuck의 기본 보행 동작을 실행해 볼 수 있다.
 
 <figure class="tlv" id="tlv-4-policy-screenshots">
 <img src="/assets/images/2026-11-30-microduck/simulator-walking.gif" data-static-src="/assets/images/2026-11-30-microduck/simulator-walking.png" alt="공식 웹 시뮬레이터에서 전진 명령에 따라 걷는 MicroDuck" loading="lazy" decoding="async"/>
