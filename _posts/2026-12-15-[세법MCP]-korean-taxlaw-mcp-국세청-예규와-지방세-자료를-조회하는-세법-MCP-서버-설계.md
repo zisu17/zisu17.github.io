@@ -1,13 +1,15 @@
 ---
 title: "[세법MCP] korean-taxlaw-mcp: 국세청 예규와 지방세 자료를 조회하는 세법 MCP 서버 설계"
 excerpt: "국세법령정보시스템과 지방세 법령정보시스템을 직접 조회하는 세법 MCP 서버 korean-taxlaw-mcp의 문서번호 정확 조회, 세법해석정비 대조, 인용 검증, 도구 설계와 측정 결과를 정리한다."
+nav_section: projects
+nav_topic: tax-mcp
 
 categories:
-  - Dev
+  - Project
 tags:
+  - 세법MCP
   - Dev
   - MCP
-  - 세법 MCP
   - 국세청 예규
   - 지방세
   - 국세법령정보시스템

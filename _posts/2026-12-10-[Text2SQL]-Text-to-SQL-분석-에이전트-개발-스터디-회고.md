@@ -1,13 +1,15 @@
 ---
 title: "[Text2SQL] Text-to-SQL 분석 에이전트 개발 스터디 회고"
 excerpt: "Text-to-SQL 분석 에이전트 스터디에서 시맨틱 정의, GraphDB, 플러그인, Graph MCP로 구조를 바꿔 온 과정과 평가셋 실험 결과, 남은 문제를 회고로 정리한다."
+nav_section: projects
+nav_topic: text2sql
 
 categories:
   - Project
 tags:
   - Project
   - Text2SQL
-  - Semantic Layer
+  - SemanticLayer
   - GraphDB
   - MCP
   - AI Agent
