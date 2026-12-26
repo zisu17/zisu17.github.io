@@ -1,0 +1,333 @@
+class InteractivePost {
+  start() {
+    const d = document;
+    this.stepMode = '자동';
+    document.getElementById('step-mode').onchange = e => { this.stepMode = e.target.value; };
+    this.cur = 0; this.stepAt = 0; this.timers = []; this.gd = { cur: -1, timer: null }; this.runs = {};
+    this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    d.documentElement.classList.add('deck-ready');
+    let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    try { const s = localStorage.getItem('deck-theme'); if (s) dark = s === 'dark'; } catch (e) {}
+    this.setTheme(dark);
+    this.setupContents();
+    this.onClick = e => this.click(e);
+    this.onKey = e => this.key(e);
+    this.onResize = () => this.fit();
+    this.onScroll = () => {
+      if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; this.scroll(); });
+    };
+    this.onToggle = e => {
+      const d = e.target;
+      if (!d.closest?.('.deck')) return;
+      if (d && d.tagName === 'DETAILS' && d.open && d.parentElement) Array.from(d.parentElement.children).forEach(o => { if (o !== d && o.tagName === 'DETAILS') o.open = false; });
+      this.fit();
+    };
+    d.addEventListener('click', this.onClick);
+    d.addEventListener('keydown', this.onKey);
+    d.addEventListener('toggle', this.onToggle, true);
+    addEventListener('resize', this.onResize);
+    addEventListener('scroll', this.onScroll, { passive: true });
+    this.scroll();
+    this.safety = setTimeout(() => this.scroll(), 600);
+  }
+  q(s, r) { return Array.from((r || document).querySelectorAll(s)); }
+  slides() { return this.q('[data-slide]'); }
+  presenting() { return document.body.dataset.mode === 'present'; }
+  t(fn, ms) { const id = setTimeout(() => { this.timers = this.timers.filter(x => x !== id); fn(); }, this.reduced ? 0 : ms); this.timers.push(id); }
+  clearTimers() { this.timers.forEach(clearTimeout); this.timers = []; }
+  sleep(ms) { return new Promise(r => setTimeout(r, this.reduced ? 0 : ms)); }
+
+  setTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    this.q('[data-theme-label]').forEach(b => { b.textContent = dark ? '밝게' : '어둡게'; });
+  }
+
+  /* 등장: data-step 순서대로. upto 를 주면 그 단계까지만 보인다(클릭 진행) */
+  reveal(s, upto) {
+    const first = !s.dataset.live;
+    s.dataset.live = '1'; s.classList.add('live');
+    this.q('[data-step]', s).forEach(el => {
+      const n = +el.dataset.step;
+      if (upto != null) el.classList.toggle('shown', n <= upto);
+      else this.t(() => el.classList.add('shown'), 80 + n * 130);
+    });
+    if (first || this.presenting()) { this.countUp(s); this.autoplay(s); }
+  }
+  reset(s) {
+    delete s.dataset.live; s.classList.remove('live');
+    this.q('[data-step]', s).forEach(el => el.classList.remove('shown'));
+    void s.offsetWidth;
+  }
+  maxStep(s) { return Math.max(0, ...this.q('[data-step]', s).map(el => +el.dataset.step)); }
+  countUp(root) {
+    if (this.reduced) return;
+    this.q('[data-count]', root).forEach(el => {
+      const end = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length;
+      let t0 = null;
+      const tick = t => {
+        if (t0 === null) t0 = t;
+        const p = Math.min((t - t0) / 1100, 1);
+        const v = (end * (1 - Math.pow(1 - p, 3))).toFixed(dec);
+        el.textContent = el.dataset.comma ? Number(v).toLocaleString('en-US') : v;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  autoplay(s) {
+    const term = s.querySelector('[data-term]'); if (term) this.playTerm(term);
+    const rp = s.querySelector('[data-replay]'); if (rp) this.playReplay(rp);
+  }
+
+  /* 발표 모드 */
+  fit() {
+    const p = this.presenting(), z = Math.min(innerWidth / 1280, innerHeight / 720);
+    document.body.style.setProperty('--z', z.toFixed(3));
+    this.slides().forEach((s, i) => {
+      const st = s.querySelector('[data-stage]'); if (!st) return;
+      st.style.zoom = p && i === this.cur ? z.toFixed(3) : '';
+      if (p && i === this.cur && st.scrollHeight > 724) st.style.zoom = (z * 720 / st.scrollHeight).toFixed(3);
+    });
+  }
+  go(i, back) {
+    const sl = this.slides(); if (i < 0 || i >= sl.length) return;
+    this.clearTimers(); this.gdAll();
+    sl.forEach(s => s.classList.remove('on'));
+    this.cur = i; const s = sl[i];
+    this.reset(s); s.classList.add('on');
+    const pad = n => (n < 10 ? '0' : '') + n;
+    this.q('[data-hud-count]').forEach(e => { e.textContent = (i + 1) + ' / ' + sl.length; });
+    this.q('[data-hud-ch]').forEach(e => { e.textContent = s.dataset.ch || ''; });
+    this.q('[data-hud-no]').forEach(e => { e.textContent = pad(i + 1) + ' / ' + pad(sl.length); });
+    this.q('[data-hud-tone]').forEach(e => { e.dataset.tone = s.dataset.tone; });
+    this.q('[data-bar]').forEach(e => { e.style.width = ((i + 1) / sl.length * 100) + '%'; });
+    this.fit();
+    const click = (this.stepMode) === '클릭';
+    if (click && !back) { this.stepAt = 0; this.reveal(s, 0); }
+    else if (click) { this.stepAt = this.maxStep(s); this.reveal(s, this.stepAt); }
+    else this.reveal(s);
+  }
+  next() {
+    const s = this.slides()[this.cur];
+    if ((this.stepMode) === '클릭' && s && this.stepAt < this.maxStep(s)) { this.stepAt++; this.reveal(s, this.stepAt); return; }
+    this.go(this.cur + 1);
+  }
+  present(at) {
+    const sl = this.slides(), line = Math.max(this.offset, innerHeight * 0.3);
+    if (at != null) this.cur = at;
+    else sl.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) this.cur = i; });
+    document.body.dataset.mode = 'present';
+    this.mark(true); this.go(this.cur);
+  }
+  browse() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    this.clearTimers();
+    document.body.dataset.mode = 'doc';
+    this.offset = Math.ceil(document.querySelector(".masthead")?.getBoundingClientRect().height || 0) + 55;
+    this.mark(false);
+    const sl = this.slides();
+    sl.forEach(s => { s.classList.remove('on'); s.dataset.live = '1'; s.classList.add('live'); this.q('[data-step]', s).forEach(el => el.classList.add('shown')); });
+    this.fit();
+    const s = sl[this.cur];
+    if (s) scrollTo(0, s.getBoundingClientRect().top + scrollY - this.offset);
+    this.scroll();
+  }
+  mark(on) {
+    this.q('[data-seg]').forEach(b => b.classList.toggle('is-on', (b.dataset.act === 'present') === on));
+  }
+  fullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  }
+
+  /* 문서 보기 */
+  scroll() {
+    if (this.presenting()) return;
+    const vh = innerHeight;
+    this.slides().forEach(s => {
+      const r = s.getBoundingClientRect();
+      const done = s.dataset.live && !s.querySelector('[data-step]:not(.shown)');
+      if (done) return;
+      if (r.bottom < vh * 0.15) { s.dataset.live = '1'; s.classList.add('live'); this.q('[data-step]', s).forEach(el => el.classList.add('shown')); }
+      else if (r.top < vh * 0.82 && !s.dataset.live) this.reveal(s);
+      else if (r.top < vh * 0.82 && !this.timers.length) this.q('[data-step]', s).forEach(el => el.classList.add('shown'));
+    });
+    const h = document.documentElement.scrollHeight - innerHeight;
+    this.q('[data-bar]').forEach(e => { e.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%'; });
+    this.q('[data-top]').forEach(e => e.classList.toggle('is-on', scrollY > 400));
+    const current = this.items.findLast(item => item.slide.getBoundingClientRect().top <= Math.max(this.offset, innerHeight * .3)) || this.items[0];
+    if (current === this.active) return;
+    this.active?.link.removeAttribute('aria-current');
+    this.active = current;
+    current.link.setAttribute('aria-current', 'location');
+    current.group.open = true;
+    document.getElementById('chapter-name').textContent = current.slide.dataset.ch || '표지';
+    const rect = current.link.getBoundingClientRect(), box = this.nav.getBoundingClientRect();
+    if (rect.bottom > box.bottom || rect.top < box.top) this.nav.scrollTop += rect.top - box.top - 70;
+  }
+
+  setupContents() {
+    const header = document.querySelector('.masthead');
+    const measure = () => {
+      const height = Math.ceil(header?.getBoundingClientRect().height || 0);
+      document.body.style.setProperty('--header', height + 'px');
+      this.offset = height + 55;
+    };
+    measure();
+    if (header) new ResizeObserver(measure).observe(header);
+    this.nav = document.getElementById('chapters');
+    const toggle = document.getElementById('contents-toggle');
+    const show = open => {
+      toggle.setAttribute('aria-expanded', String(open));
+      this.nav.classList.toggle('open', open);
+    };
+    toggle.onclick = () => show(!this.nav.classList.contains('open'));
+    document.addEventListener('click', e => {
+      if (!toggle.contains(e.target) && !e.target.closest('#chapters summary')) show(false);
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') show(false); });
+    const groups = new Map();
+    this.items = this.slides().map(slide => {
+      const name = slide.dataset.ch || '00 요약';
+      if (!groups.has(name)) {
+        const group = document.createElement('details');
+        const title = document.createElement('summary');
+        title.textContent = name;
+        group.append(title);
+        this.nav.append(group);
+        groups.set(name, group);
+      }
+      const group = groups.get(name);
+      const link = document.createElement('a');
+      link.href = '#' + slide.id;
+      link.textContent = slide.dataset.screenLabel.slice(3);
+      group.append(link);
+      return { slide, link, group };
+    });
+  }
+
+  click(e) {
+    const el = e.target.closest ? e.target.closest('[data-act],[data-nav],[data-goto],[data-focus],[data-tab]') : null;
+    if (!el) return;
+    if (el.dataset.nav || el.dataset.goto) {
+      e.preventDefault();
+      const id = el.dataset.nav || el.dataset.goto, tg = document.getElementById(id);
+      if (!tg) return;
+      if (this.presenting()) this.go(this.slides().indexOf(tg));
+      else scrollTo({ top: tg.getBoundingClientRect().top + scrollY - this.offset, behavior: this.reduced ? 'auto' : 'smooth' });
+      return;
+    }
+    if (el.dataset.focus) { const gb = el.closest('[data-gd]'); this.gdStop(); if (this.gdB !== gb) { this.gdAll(); this.gdB = gb; this.gd.cur = -1; } const list = this.q('[data-focus]', gb); const i = list.indexOf(el); if (this.gd.cur === i) this.gdAll(gb); else this.gdApply(i); return; }
+    if (el.dataset.tab) {
+      const box = el.closest('[data-tabs]');
+      this.q('[data-tab]', box).forEach(b => b.classList.toggle('is-on', b === el));
+      this.q('[data-panel]', box).forEach(p => p.classList.toggle('is-on', p.dataset.panel === el.dataset.tab));
+      return;
+    }
+    const a = el.dataset.act;
+    if (el.blur && a !== 'term') el.blur();
+    if (a === 'present') { if (!this.presenting()) this.present(); }
+    else if (a === 'browse') { if (this.presenting()) this.browse(); }
+    else if (a === 'theme') { const dark = !document.documentElement.classList.contains('dark'); this.setTheme(dark); try { localStorage.setItem('deck-theme', dark ? 'dark' : 'light'); } catch (er) {} }
+    else if (a === 'prev') this.go(this.cur - 1, true);
+    else if (a === 'next') this.next();
+    else if (a === 'full') this.fullscreen();
+    else if (a === 'top') scrollTo({ top: 0, behavior: this.reduced ? 'auto' : 'smooth' });
+    else if (a === 'gd-all') this.gdAll(el.closest('[data-gd]'));
+    else if (a === 'gd-play') this.gdPlay(el);
+    else if (a === 'replay') this.playReplay(el.closest('[data-replay]'));
+    else if (a === 'term') this.playTerm(el);
+  }
+  key(e) {
+    if (!this.presenting()) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); this.next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); this.go(this.cur - 1, true); }
+    else if (e.key === 'Home') this.go(0);
+    else if (e.key === 'End') this.go(this.slides().length - 1, true);
+    else if (e.key === 'f' || e.key === 'F') this.fullscreen();
+    else if (e.key === 'Escape') this.browse();
+  }
+
+  /* 가이드 다이어그램 */
+  gdBox() { return this.gdB || document.querySelector('[data-gd]'); }
+  gdStop() {
+    if (this.gd.timer) { clearInterval(this.gd.timer); this.gd.timer = null; }
+    this.q('[data-act="gd-play"]').forEach(b => { b.textContent = '▶ 순서대로 재생'; });
+  }
+  gdAll(one) {
+    if (!one) { this.q('[data-gd]').forEach(b => this.gdAll(b)); return; }
+    const box = one;
+    this.gdStop(); this.gd.cur = -1;
+    this.q('[data-focus]', box).forEach(c => c.classList.remove('is-on'));
+    this.q('.gd-node', box).forEach(n => n.classList.remove('gd-dim', 'gd-focus'));
+    this.q('.gd-edge', box).forEach(n => n.classList.remove('gd-dim', 'gd-flow'));
+    const note = box.querySelector('[data-gd-note]');
+    if (note) { if (box._note == null) box._note = note.innerHTML; else note.innerHTML = box._note; }
+  }
+  gdApply(i) {
+    const box = this.gdBox(), ch = this.q('[data-focus]', box); if (!ch[i]) return;
+    const note = box.querySelector('[data-gd-note]');
+    if (note && box._note == null) box._note = note.innerHTML;
+    this.gd.cur = i;
+    const focus = ch[i].dataset.focus.split(',');
+    ch.forEach((c, k) => c.classList.toggle('is-on', k === i));
+    this.q('.gd-node', box).forEach(n => { const on = focus.includes(n.dataset.node); n.classList.toggle('gd-focus', on); n.classList.toggle('gd-dim', !on); });
+    this.q('.gd-edge', box).forEach(n => { const p = n.dataset.edge.split(','), on = focus.includes(p[0]) && focus.includes(p[1]); n.classList.toggle('gd-dim', !on); n.classList.toggle('gd-flow', on && !this.reduced); });
+    if (note) note.textContent = ch[i].dataset.note || '';
+  }
+  gdPlay(btn) {
+    const gb = btn.closest('[data-gd]'); if (this.gdB !== gb) { this.gdAll(); this.gdB = gb; }
+    const n = this.q('[data-focus]', this.gdBox()).length;
+    const step = () => this.gdApply((this.gd.cur + 1) % n);
+    if (this.reduced) { step(); return; }
+    if (this.gd.timer) { this.gdStop(); return; }
+    btn.textContent = '⏸ 정지';
+    if (this.gd.cur < 0) this.gdApply(0);
+    this.gd.timer = setInterval(step, 2800);
+  }
+
+  /* 터미널 재생 */
+  async playTerm(box) {
+    const me = this.runs.term = (this.runs.term || 0) + 1;
+    const lines = this.q('[data-tl]', box);
+    lines.forEach(l => l.classList.remove('shown'));
+    await this.sleep(350);
+    for (const l of lines) {
+      if (me !== this.runs.term) return;
+      l.classList.add('shown');
+      await this.sleep(l.dataset.tl === 'err' ? 620 : 300);
+    }
+  }
+
+  /* 처리 과정 재생: data-rs 는 실제 걸린 시간(ms), data-speed 배로 빠르게 돌린다 */
+  async playReplay(box) {
+    const me = this.runs.rp = (this.runs.rp || 0) + 1;
+    const steps = this.q('[data-rs]', box), outs = this.q('[data-after]', box);
+    const state = box.querySelector('[data-replay-state]'), clock = box.querySelector('[data-replay-clock]');
+    const speed = Number(box.dataset.speed) || 4;
+    let total = 0;
+    steps.forEach(el => el.classList.remove('on', 'done'));
+    outs.forEach(el => el.classList.remove('shown'));
+    const inMs = box.dataset.unit === 'ms'; let sim = 0;
+    state.textContent = '재생 중'; clock.textContent = inMs ? '0 ms' : '0.0초';
+    await this.sleep(500);
+    for (let i = 0; i < steps.length; i++) {
+      const ms = Number(steps[i].dataset.rs) || 500;
+      steps[i].classList.add('on');
+      for (let k = 1; k <= 8; k++) {
+        await this.sleep(ms / speed / 8);
+        if (me !== this.runs.rp) return;
+        clock.textContent = inMs ? Math.round(sim + (Number(steps[i].dataset.sim) || 0) * k / 8) + ' ms' : ((total + ms * k / 8) / 1000).toFixed(1) + '초';
+      }
+      total += ms; sim += Number(steps[i].dataset.sim) || 0;
+      steps[i].classList.replace('on', 'done');
+      outs.forEach(el => { if (Number(el.dataset.after) === i + 1) el.classList.add('shown'); });
+    }
+    state.textContent = '재생 완료';
+  }
+
+  renderVals() { return {}; }
+}
+
+
+new InteractivePost().start();
