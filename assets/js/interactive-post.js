@@ -8,6 +8,12 @@ class InteractivePost {
     try { const s = localStorage.getItem('deck-theme'); if (s) dark = s === 'dark'; } catch (e) {}
     this.setTheme(dark);
     this.setupContents();
+    const base = d.querySelector('.deck').dataset.lecture;
+    if (base && window.LecturePlayer && window.lectureTracks) {
+      this.player = new window.LecturePlayer(this, base);
+    } else if (base) {
+      this.q('[data-listen]').forEach(b => { b.hidden = true; });
+    }
     document.fonts?.ready.then(() => this.fit());
     this.onClick = e => this.click(e);
     this.onKey = e => this.key(e);
@@ -76,14 +82,15 @@ class InteractivePost {
     const rp = s.querySelector('[data-replay]'); if (rp) this.playReplay(rp);
   }
 
-  /* 발표 모드 */
+  /* 슬라이드 보기 */
   fit() {
     if (!this.presenting()) return;
     const stage = this.slides()[this.cur]?.querySelector('[data-stage]');
     if (!stage) return;
     const width = Math.max(stage.offsetWidth, stage.scrollWidth);
     const height = Math.max(stage.offsetHeight, stage.scrollHeight);
-    const scale = Math.min(innerWidth / width, innerHeight / height);
+    const freeHeight = innerHeight - (this.player?.height || 0);
+    const scale = Math.min(innerWidth / width, Math.max(1, freeHeight) / height);
     document.body.style.setProperty('--z', scale);
     stage.style.transform = `scale(${scale})`;
   }
@@ -94,6 +101,7 @@ class InteractivePost {
     sl.forEach(s => s.classList.remove('on'));
     this.cur = i; const s = sl[i];
     this.reset(s); s.classList.add('on');
+    this.player?.slideChanged(i);
     const pad = n => (n < 10 ? '0' : '') + n;
     this.q('[data-hud-count]').forEach(e => { e.textContent = (i + 1) + ' / ' + sl.length; });
     this.q('[data-hud-ch]').forEach(e => { e.textContent = s.dataset.ch || ''; });
@@ -154,6 +162,7 @@ class InteractivePost {
     if (current === this.active) return;
     this.active?.link.removeAttribute('aria-current');
     this.active = current;
+    this.player?.updateButtons();
     current.link.setAttribute('aria-current', 'location');
     current.group.open = true;
     document.getElementById('chapter-name').textContent = current.slide.dataset.ch || '표지';
@@ -234,6 +243,13 @@ class InteractivePost {
     else if (a === 'term') this.playTerm(el);
   }
   key(e) {
+    if (e.target.closest?.('#lecture, [data-listen]')) {
+      if (e.key === 'Escape' && this.player && !this.player.panel.hidden) {
+        this.player.close();
+        return;
+      }
+      if (e.target.matches('input, select') || e.key === ' ' || e.target.closest('.lecture-lines')) return;
+    }
     if (!this.presenting()) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); this.next(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); this.go(this.cur - 1); }

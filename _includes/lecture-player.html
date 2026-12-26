@@ -1,0 +1,40 @@
+<aside class="lecture" hidden aria-label="강의 플레이어" id="lecture">
+  <audio preload="metadata"></audio>
+  <div class="lecture-script" id="lecture-script" hidden>
+    <header><b>강의 대본</b><button type="button" data-l="script">닫기</button></header>
+    <div class="lecture-lines"></div>
+  </div>
+  <div class="lecture-strip">
+    <div class="lecture-info">
+      <button type="button" data-l="locate" title="듣고 있는 장으로 이동"><small></small><strong></strong></button>
+      <button type="button" data-l="resume" hidden>이어 듣기</button>
+      <span class="lecture-status" role="status"></span>
+      <button type="button" data-l="close" aria-label="해설 닫기">×</button>
+    </div>
+    <div class="lecture-caption" lang="ko"></div>
+    <div class="lecture-time">
+      <span>0:00</span>
+      <input type="range" aria-label="재생 위치" min="0" max="1" step="0.1" value="0">
+      <span>0:00</span>
+    </div>
+    <div class="lecture-actions">
+      <button type="button" data-l="prev" aria-label="이전 장">❮</button>
+      <button type="button" data-l="back" aria-label="10초 뒤로">−10</button>
+      <button type="button" data-l="play" aria-label="재생">▶</button>
+      <button type="button" data-l="ahead" aria-label="10초 앞으로">+10</button>
+      <button type="button" data-l="next" aria-label="다음 장">❯</button>
+      <span class="lecture-spacer"></span>
+      <select aria-label="재생 속도">
+        <option value="0.75">0.75×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option>
+        <option value="1.5">1.5×</option>
+        <option value="1.75">1.75×</option>
+        <option value="2">2×</option>
+      </select>
+      <button type="button" data-l="auto" aria-pressed="true">연속</button>
+      <button type="button" data-l="captions" aria-pressed="true">자막</button>
+      <button type="button" data-l="script" aria-expanded="false" aria-controls="lecture-script">대본</button>
+    </div>
+  </div>
+</aside>

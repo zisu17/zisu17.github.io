@@ -4,10 +4,11 @@ layout: default
 <link rel="stylesheet" href="{{ '/assets/css/interactive-post.css' | relative_url }}">
 <div id="main" class="reader" role="main">
   {% include blog-sidebar.html %}
-  <article class="deck">
+  <article class="deck"{% if page.lecture %} data-lecture="{{ page.lecture | relative_url }}"{% endif %}>
     <nav data-doc class="reader-tools" aria-label="문서 도구">
       <button aria-expanded="false" aria-controls="chapters" id="contents-toggle">목차</button>
       <span id="chapter-name"></span>
+      {% if page.lecture %}<button type="button" data-listen aria-controls="lecture">▶ 해설 듣기</button>{% endif %}
       <button data-act="theme" data-theme-label>어둡게</button>
       <button data-act="present">슬라이드 보기</button>
     </nav>
@@ -22,6 +23,7 @@ layout: default
   <button type="button" data-act="prev" aria-label="이전 장" style="border:0;background:none;color:inherit;font-size:20px;width:44px;height:44px;border-radius:50%;cursor:pointer">‹</button>
   <span data-hud-count="1" style="font:500 13px var(--m);letter-spacing:0;min-width:64px;text-align:center">1 / 1</span>
   <button type="button" data-act="next" aria-label="다음 장" style="border:0;background:none;color:inherit;font-size:20px;width:44px;height:44px;border-radius:50%;cursor:pointer">›</button>
+  {% if page.lecture %}<button type="button" data-listen aria-controls="lecture">▶ 해설 듣기</button>{% endif %}
   <button type="button" data-act="full" style="border:0;background:none;color:inherit;font:700 13px Pretendard,sans-serif;height:44px;padding:0 14px;border-radius:999px;cursor:pointer">전체 화면</button>
   <button type="button" data-act="theme" data-theme-label="1" style="border:0;background:none;color:inherit;font:700 13px Pretendard,sans-serif;height:44px;padding:0 14px;border-radius:999px;cursor:pointer">어둡게</button>
   <button type="button" data-act="browse" style="border:0;background:#FF984E;color:#221100;font:700 13px Pretendard,sans-serif;height:44px;padding:0 16px;border-radius:999px;cursor:pointer">문서 보기</button>
@@ -31,4 +33,10 @@ layout: default
   </article>
   <nav id="chapters" aria-label="본문 목차"></nav>
 </div>
+{% if page.lecture %}
+<link rel="stylesheet" href="{{ '/assets/css/lecture.css' | relative_url }}">
+{% include lecture-player.html %}
+<script defer src="{{ page.lecture | append: 'tracks.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/lecture.js' | relative_url }}"></script>
+{% endif %}
 <script defer src="{{ '/assets/js/interactive-post.js' | relative_url }}"></script>
