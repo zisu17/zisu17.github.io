@@ -176,6 +176,10 @@ $home-aside-width-wide: 235px;
   }
 
   i:nth-child(3) {
+    background: rgba(0, 0, 0, 0.56);
+  }
+
+  i:nth-child(4) {
     background: rgba(0, 0, 0, 0.22);
   }
 }
@@ -204,6 +208,10 @@ $home-aside-width-wide: 235px;
     }
 
     &:nth-child(3)::before {
+      background: rgba(0, 0, 0, 0.56);
+    }
+
+    &:nth-child(4)::before {
       background: rgba(0, 0, 0, 0.22);
     }
   }

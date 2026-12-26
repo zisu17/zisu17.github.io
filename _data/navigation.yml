@@ -49,6 +49,13 @@ categories:
         key: applications
         url: /topics/applications/
 
+  - title: "Physical AI"
+    key: physical-ai
+    children:
+      - title: "Robotics"
+        key: robotics
+        url: /topics/robotics/
+
   - title: "Projects"
     key: projects
     children:

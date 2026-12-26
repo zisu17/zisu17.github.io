@@ -1,5 +1,6 @@
 {% assign data_posts = site.posts | where: "nav_section", "data" %}
 {% assign engineering_posts = site.posts | where: "nav_section", "engineering" %}
+{% assign physical_ai_posts = site.posts | where: "nav_section", "physical-ai" %}
 {% assign project_posts = site.posts | where: "nav_section", "projects" %}
 {% assign home_tags = "Spark,Iceberg,Airflow,dbt,PostgreSQL,Parquet,DuckDB,MCP,AI" | split: "," %}
 
@@ -31,14 +32,16 @@
 
 <section class="home-panel">
   <header><h2>분야별 글</h2><span>전체 {{ site.posts | size }}편</span></header>
-  <div class="home-section-bar" role="img" aria-label="DATA {{ data_posts | size }}편, ENGINEERING {{ engineering_posts | size }}편, PROJECTS {{ project_posts | size }}편">
+  <div class="home-section-bar" role="img" aria-label="DATA {{ data_posts | size }}편, ENGINEERING {{ engineering_posts | size }}편, PHYSICAL AI {{ physical_ai_posts | size }}편, PROJECTS {{ project_posts | size }}편">
     <i style="--count: {{ data_posts | size }}"></i>
     <i style="--count: {{ engineering_posts | size }}"></i>
+    <i style="--count: {{ physical_ai_posts | size }}"></i>
     <i style="--count: {{ project_posts | size }}"></i>
   </div>
   <dl class="home-section-counts">
     <div><dt>DATA</dt><dd>{{ data_posts | size }}</dd></div>
     <div><dt>ENGINEERING</dt><dd>{{ engineering_posts | size }}</dd></div>
+    <div><dt>PHYSICAL AI</dt><dd>{{ physical_ai_posts | size }}</dd></div>
     <div><dt>PROJECTS</dt><dd>{{ project_posts | size }}</dd></div>
   </dl>
 </section>

@@ -1,8 +1,8 @@
 ---
 title: "[Robotics] MicroDuck의 보행 제어와 강화학습"
 excerpt: "MicroDuck을 기준으로 센서와 관절 제어의 관계부터 강화학습의 보상 설계와 시뮬레이션 학습, Sim-to-Real 과정을 정리한다."
-nav_section: engineering
-nav_topic: applications
+nav_section: physical-ai
+nav_topic: robotics
 
 categories:
   - Dev
