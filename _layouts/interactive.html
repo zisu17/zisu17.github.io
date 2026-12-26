@@ -9,12 +9,12 @@ layout: default
       <button aria-expanded="false" aria-controls="chapters" id="contents-toggle">목차</button>
       <span id="chapter-name"></span>
       <button data-act="theme" data-theme-label>어둡게</button>
-      <button data-act="present">발표 모드</button>
+      <button data-act="present">슬라이드 보기</button>
     </nav>
     {{ content }}
     <button type="button" data-doc="1" data-top="1" data-act="top" aria-label="맨 위로" style="position:fixed;right:28px;bottom:28px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer;z-index:190;transition:opacity .2s" style-hover="background:var(--acc);border-color:var(--acc);color:#221100">↑</button>
 
-<!-- 발표 모드 HUD -->
+<!-- 슬라이드 보기 HUD -->
 <div data-hud="1" data-hud-tone="1" style="position:fixed;left:0;right:0;bottom:0;z-index:250;pointer-events:none;display:flex;justify-content:space-between;padding:0 calc(28px * var(--z,1)) calc(16px * var(--z,1));font:500 calc(13px * var(--z,1)) var(--m);letter-spacing:.04em;color:var(--mute)">
   <span data-hud-ch="1"></span><span data-hud-no="1"></span>
 </div>

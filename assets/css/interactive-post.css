@@ -78,7 +78,7 @@ body[data-mode=present] [data-stage]{width:1280px!important;max-width:none!impor
 #main.reader::before,#main.reader::after {display:none}
 .reader > .blog-sidebar, #chapters {
   position:sticky; top:calc(var(--header) + 16px); width:auto;
-  max-height:calc(100vh - var(--header) - 40px); overflow:auto;
+  max-height:calc(100vh - var(--header) - 40px);
 }
 .deck {min-width:0;font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
 .deck :is(h1,h2,h3,p,dd,pre,figure) {margin:0;font-family:inherit;color:inherit;border:none}
@@ -94,7 +94,7 @@ body[data-mode=present] [data-stage]{width:1280px!important;max-width:none!impor
 .reader-tools button {font:inherit;font-weight:600;color:inherit;background:transparent;border:0;padding:6px 10px}
 .reader-tools [data-act=present] {background:var(--ink);color:var(--bg);border-radius:6px}
 #chapter-name {flex:1;font-weight:700;color:var(--acc-t)}
-#chapters {font:14px/1.5 Pretendard,sans-serif;scrollbar-width:thin;padding:0 10px 0 2px}
+#chapters {overflow:auto;font:14px/1.5 Pretendard,sans-serif;scrollbar-width:thin;padding:0 10px 0 2px}
 #chapters summary {cursor:pointer;font-weight:650;padding:8px 0}
 #chapters a {display:block;padding:5px 8px 5px 14px;text-decoration:none;color:inherit;border-left:1px solid #ddd;word-break:keep-all}
 #chapters a[aria-current],#chapters a:hover {color:#b44700;background:#fff4ec;border-color:#ff6c02}

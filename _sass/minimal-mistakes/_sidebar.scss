@@ -362,3 +362,26 @@
   }
 }
 
+
+/* Keep all category links reachable on short screens. */
+@include breakpoint($large) {
+  .sidebar.blog-sidebar.sticky {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav__items {
+      margin-bottom: 0.5rem;
+
+      .nav__group + .nav__group {
+        margin-top: 0.75rem;
+      }
+
+      .nav__children li {
+        padding-block: 0;
+      }
+    }
+  }
+}
