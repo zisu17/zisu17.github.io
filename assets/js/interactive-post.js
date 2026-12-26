@@ -1,15 +1,14 @@
 class InteractivePost {
   start() {
     const d = document;
-    this.stepMode = '자동';
-    document.getElementById('step-mode').onchange = e => { this.stepMode = e.target.value; };
-    this.cur = 0; this.stepAt = 0; this.timers = []; this.gd = { cur: -1, timer: null }; this.runs = {};
+    this.cur = 0; this.timers = []; this.gd = { cur: -1, timer: null }; this.runs = {};
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     d.documentElement.classList.add('deck-ready');
     let dark = matchMedia('(prefers-color-scheme: dark)').matches;
     try { const s = localStorage.getItem('deck-theme'); if (s) dark = s === 'dark'; } catch (e) {}
     this.setTheme(dark);
     this.setupContents();
+    document.fonts?.ready.then(() => this.fit());
     this.onClick = e => this.click(e);
     this.onKey = e => this.key(e);
     this.onResize = () => this.fit();
@@ -42,14 +41,13 @@ class InteractivePost {
     this.q('[data-theme-label]').forEach(b => { b.textContent = dark ? '밝게' : '어둡게'; });
   }
 
-  /* 등장: data-step 순서대로. upto 를 주면 그 단계까지만 보인다(클릭 진행) */
-  reveal(s, upto) {
+  /* 등장: data-step 순서대로. */
+  reveal(s) {
     const first = !s.dataset.live;
     s.dataset.live = '1'; s.classList.add('live');
     this.q('[data-step]', s).forEach(el => {
       const n = +el.dataset.step;
-      if (upto != null) el.classList.toggle('shown', n <= upto);
-      else this.t(() => el.classList.add('shown'), 80 + n * 130);
+      this.t(() => el.classList.add('shown'), 80 + n * 130);
     });
     if (first || this.presenting()) { this.countUp(s); this.autoplay(s); }
   }
@@ -58,7 +56,6 @@ class InteractivePost {
     this.q('[data-step]', s).forEach(el => el.classList.remove('shown'));
     void s.offsetWidth;
   }
-  maxStep(s) { return Math.max(0, ...this.q('[data-step]', s).map(el => +el.dataset.step)); }
   countUp(root) {
     if (this.reduced) return;
     this.q('[data-count]', root).forEach(el => {
@@ -81,17 +78,19 @@ class InteractivePost {
 
   /* 발표 모드 */
   fit() {
-    const p = this.presenting(), z = Math.min(innerWidth / 1280, innerHeight / 720);
-    document.body.style.setProperty('--z', z.toFixed(3));
-    this.slides().forEach((s, i) => {
-      const st = s.querySelector('[data-stage]'); if (!st) return;
-      st.style.zoom = p && i === this.cur ? z.toFixed(3) : '';
-      if (p && i === this.cur && st.scrollHeight > 724) st.style.zoom = (z * 720 / st.scrollHeight).toFixed(3);
-    });
+    if (!this.presenting()) return;
+    const stage = this.slides()[this.cur]?.querySelector('[data-stage]');
+    if (!stage) return;
+    const width = Math.max(stage.offsetWidth, stage.scrollWidth);
+    const height = Math.max(stage.offsetHeight, stage.scrollHeight);
+    const scale = Math.min(innerWidth / width, innerHeight / height);
+    document.body.style.setProperty('--z', scale);
+    stage.style.transform = `scale(${scale})`;
   }
-  go(i, back) {
+  go(i) {
     const sl = this.slides(); if (i < 0 || i >= sl.length) return;
     this.clearTimers(); this.gdAll();
+    sl[this.cur]?.querySelector('[data-stage]')?.style.removeProperty('transform');
     sl.forEach(s => s.classList.remove('on'));
     this.cur = i; const s = sl[i];
     this.reset(s); s.classList.add('on');
@@ -102,14 +101,9 @@ class InteractivePost {
     this.q('[data-hud-tone]').forEach(e => { e.dataset.tone = s.dataset.tone; });
     this.q('[data-bar]').forEach(e => { e.style.width = ((i + 1) / sl.length * 100) + '%'; });
     this.fit();
-    const click = (this.stepMode) === '클릭';
-    if (click && !back) { this.stepAt = 0; this.reveal(s, 0); }
-    else if (click) { this.stepAt = this.maxStep(s); this.reveal(s, this.stepAt); }
-    else this.reveal(s);
+    this.reveal(s);
   }
   next() {
-    const s = this.slides()[this.cur];
-    if ((this.stepMode) === '클릭' && s && this.stepAt < this.maxStep(s)) { this.stepAt++; this.reveal(s, this.stepAt); return; }
     this.go(this.cur + 1);
   }
   present(at) {
@@ -122,6 +116,7 @@ class InteractivePost {
   browse() {
     if (document.fullscreenElement) document.exitFullscreen();
     this.clearTimers();
+    this.slides()[this.cur]?.querySelector('[data-stage]')?.style.removeProperty('transform');
     document.body.dataset.mode = 'doc';
     this.offset = Math.ceil(document.querySelector(".masthead")?.getBoundingClientRect().height || 0) + 55;
     this.mark(false);
@@ -229,7 +224,7 @@ class InteractivePost {
     if (a === 'present') { if (!this.presenting()) this.present(); }
     else if (a === 'browse') { if (this.presenting()) this.browse(); }
     else if (a === 'theme') { const dark = !document.documentElement.classList.contains('dark'); this.setTheme(dark); try { localStorage.setItem('deck-theme', dark ? 'dark' : 'light'); } catch (er) {} }
-    else if (a === 'prev') this.go(this.cur - 1, true);
+    else if (a === 'prev') this.go(this.cur - 1);
     else if (a === 'next') this.next();
     else if (a === 'full') this.fullscreen();
     else if (a === 'top') scrollTo({ top: 0, behavior: this.reduced ? 'auto' : 'smooth' });
@@ -241,9 +236,9 @@ class InteractivePost {
   key(e) {
     if (!this.presenting()) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); this.next(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); this.go(this.cur - 1, true); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); this.go(this.cur - 1); }
     else if (e.key === 'Home') this.go(0);
-    else if (e.key === 'End') this.go(this.slides().length - 1, true);
+    else if (e.key === 'End') this.go(this.slides().length - 1);
     else if (e.key === 'f' || e.key === 'F') this.fullscreen();
     else if (e.key === 'Escape') this.browse();
   }
