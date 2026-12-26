@@ -12,7 +12,7 @@ class InteractivePost {
     if (base && window.LecturePlayer && window.lectureTracks) {
       this.player = new window.LecturePlayer(this, base);
     } else if (base) {
-      this.q('[data-listen]').forEach(b => { b.hidden = true; });
+      this.q('[data-audio-hint]').forEach(icon => icon.remove());
     }
     document.fonts?.ready.then(() => this.fit());
     this.onClick = e => this.click(e);
@@ -119,15 +119,18 @@ class InteractivePost {
     if (at != null) this.cur = at;
     else sl.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) this.cur = i; });
     document.body.dataset.mode = 'present';
+    this.player?.fit();
     this.mark(true); this.go(this.cur);
   }
   browse() {
+    this.player?.close();
     if (document.fullscreenElement) document.exitFullscreen();
     this.clearTimers();
     this.slides()[this.cur]?.querySelector('[data-stage]')?.style.removeProperty('transform');
     document.body.dataset.mode = 'doc';
     this.offset = Math.ceil(document.querySelector(".masthead")?.getBoundingClientRect().height || 0) + 55;
     this.mark(false);
+    document.querySelector('.reader-tools [data-act=present]')?.focus({preventScroll:true});
     const sl = this.slides();
     sl.forEach(s => { s.classList.remove('on'); s.dataset.live = '1'; s.classList.add('live'); this.q('[data-step]', s).forEach(el => el.classList.add('shown')); });
     this.fit();
@@ -162,7 +165,6 @@ class InteractivePost {
     if (current === this.active) return;
     this.active?.link.removeAttribute('aria-current');
     this.active = current;
-    this.player?.updateButtons();
     current.link.setAttribute('aria-current', 'location');
     current.group.open = true;
     document.getElementById('chapter-name').textContent = current.slide.dataset.ch || '표지';

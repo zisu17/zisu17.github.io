@@ -17,17 +17,18 @@ window.LecturePlayer = class LecturePlayer {
     this.status = this.find('.lecture-status');
     this.caption = this.find('.lecture-caption');
     this.key = 'lesson:' + base;
-    this.openers = document.querySelectorAll('[data-listen]');
+    this.launch = document.querySelector('.lecture-launch');
+    this.opener = this.launch.querySelector('[data-listen]');
+    this.launch.hidden = false;
     try { this.saved = JSON.parse(localStorage.getItem(this.key)); } catch {}
     if (this.saved) {
       this.rate.value = this.saved.rate || '1';
       this.toggle('auto',this.saved.auto !== false);
       this.toggle('captions',this.saved.captions !== false);
     }
-    for (const button of this.openers) button.onclick = () => {
-      const i = this.current();
-      if (!this.panel.hidden && i === this.index) this.close();
-      else this.load(i, true);
+    this.opener.onclick = () => {
+      this.load(this.deck.cur, true);
+      if (!this.panel.hidden) this.btn('play').focus({preventScroll:true});
     };
     this.panel.addEventListener('click', e => {
       const b = e.target.closest('button');
@@ -39,7 +40,6 @@ window.LecturePlayer = class LecturePlayer {
       }
       const action = b.dataset.l;
       switch (action) {
-        case 'locate': this.locate(); break;
         case 'close': this.close(); break;
         case 'script':
           this.script.hidden = !this.script.hidden;
@@ -49,7 +49,7 @@ window.LecturePlayer = class LecturePlayer {
         case 'resume':
           if (this.resume) {
             this.load(this.resume.index, true, this.resume.time);
-            this.locate();
+            this.deck.go(this.index);
           }
           break;
         case 'play':
@@ -91,6 +91,7 @@ window.LecturePlayer = class LecturePlayer {
     this.audio.onwaiting = () => { this.status.textContent = '불러오는 중'; };
     this.audio.onerror = () => { this.status.textContent = '음성 로드 실패 · 대본 이용 가능'; };
     this.audio.onended = () => {
+      if (this.panel.hidden) return;
       if (this.enabled('auto') && this.index + 1 < this.slides.length) this.move(1,true);
       else {
         this.save();
@@ -101,26 +102,18 @@ window.LecturePlayer = class LecturePlayer {
     window.addEventListener('pagehide', () => this.save());
     this.resize = new ResizeObserver(() => this.fit());
     this.resize.observe(this.panel);
+    this.resize.observe(this.launch);
   }
-  get height() { return this.panel.hidden ? 0 : this.panel.offsetHeight; }
+  get height() { return (this.panel.hidden ? this.launch : this.panel).offsetHeight; }
   fit() {
     document.body.style.setProperty('--lesson-height',this.height+'px');
+    document.body.style.setProperty('--player-height',this.panel.offsetHeight+'px');
     this.deck.fit();
   }
   enabled(name) { return this.btn(name).getAttribute('aria-pressed') === 'true'; }
   toggle(name,value) {
     this.btn(name).setAttribute('aria-pressed',value);
     if (name === 'captions') this.caption.hidden = !value;
-  }
-  current() {
-    return this.deck.presenting() ? this.deck.cur : Math.max(0,this.slides.indexOf(this.deck.active?.slide));
-  }
-  updateButtons() {
-    for (const b of this.openers) {
-      const here = !this.panel.hidden && this.index === this.current();
-      b.textContent = here ? '해설 닫기' : '▶ 해설 듣기';
-      b.setAttribute('aria-expanded', String(!this.panel.hidden));
-    }
   }
   save() {
     if (this.panel.hidden || this.pending != null || this.index < 0) return;
@@ -131,7 +124,7 @@ window.LecturePlayer = class LecturePlayer {
     try { localStorage.setItem(this.key,JSON.stringify(this.saved)); } catch {}
   }
   load(i, playing, position) {
-    if (!this.tracks[i]) return;
+    if (!this.deck.presenting() || !this.tracks[i]) return;
     const opening = this.panel.hidden;
     if (opening) {
       const index = this.slides.findIndex(s => s.id === this.saved?.id);
@@ -143,6 +136,7 @@ window.LecturePlayer = class LecturePlayer {
     if (this.resume) this.btn('resume').textContent = (this.resume.index+1)+'장 이어 듣기';
     this.audio.pause();
     this.clearHighlight();
+    this.launch.hidden = true;
     this.panel.hidden = false;
     this.index = i;
     this.cue = -1;
@@ -168,7 +162,6 @@ window.LecturePlayer = class LecturePlayer {
     this.status.textContent = '';
     this.paint();
     this.fit();
-    this.updateButtons();
     if (playing) this.play();
     this.syncPlayback();
   }
@@ -186,12 +179,14 @@ window.LecturePlayer = class LecturePlayer {
     }
   }
   close() {
+    if (this.panel.hidden) return;
     this.save();
     this.audio.pause();
     this.panel.hidden = this.script.hidden = true;
+    this.launch.hidden = false;
+    this.opener.focus({preventScroll:true});
     this.panel.querySelectorAll('[data-l=script]').forEach(el => el.setAttribute('aria-expanded','false'));
     this.clearHighlight();
-    this.updateButtons();
     this.fit();
   }
   seek(seconds) {
@@ -203,21 +198,15 @@ window.LecturePlayer = class LecturePlayer {
     } else this.pending = t;
     this.paint();
   }
-  locate() {
-    if (this.deck.presenting()) {
-      if (this.deck.cur !== this.index) this.deck.go(this.index);
-    } else this.slides[this.index].scrollIntoView({behavior:'instant',block:'start'});
-  }
   slideChanged(i) {
     if (this.panel.hidden) return;
     if (this.index !== i) this.load(i,!this.audio.paused,0);
-    this.updateButtons();
   }
   move(delta,playing = !this.audio.paused) {
     const next = this.index+delta;
-    if (!this.tracks[next]) return;
+    if (this.panel.hidden || !this.tracks[next]) return;
     this.load(next,playing,0);
-    this.locate();
+    this.deck.go(next);
   }
   time(t) { return Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0'); }
   paint() {

@@ -1,3 +1,6 @@
+<div class="lecture-launch" data-hud hidden>
+  <button type="button" data-listen aria-controls="lecture"><span aria-hidden="true">▶</span> 음성 해설 듣기</button>
+</div>
 <aside class="lecture" hidden aria-label="강의 플레이어" id="lecture">
   <audio preload="metadata"></audio>
   <div class="lecture-script" id="lecture-script" hidden>
@@ -6,7 +9,7 @@
   </div>
   <div class="lecture-strip">
     <div class="lecture-info">
-      <button type="button" data-l="locate" title="듣고 있는 장으로 이동"><small></small><strong></strong></button>
+      <div class="lecture-title"><small></small><strong></strong></div>
       <button type="button" data-l="resume" hidden>이어 듣기</button>
       <span class="lecture-status" role="status"></span>
       <button type="button" data-l="close" aria-label="해설 닫기">×</button>
