@@ -151,8 +151,11 @@
         {% endif %}
       </section>
     {% when "utterances" %}
-      <h4 class="page__comments-title">{{ comments_label }}</h4>
-      <section id="utterances-comments"></section>
+      <section id="utterances-comments" aria-labelledby="comments-title">
+        <h2 id="comments-title" class="page__comments-title">{{ comments_label }}</h2>
+        <p class="small">{{ site.data.ui-text[site.locale].utterances_info | default: "Sign in with GitHub to leave a public comment." }}</p>
+        {% include comments-providers/utterances.html %}
+      </section>
     {% when "custom" %}
       {% include /comments-providers/custom.html %}
   {% endcase %}
