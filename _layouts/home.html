@@ -8,14 +8,14 @@ layout: dashboard
   {% assign home_posts = site.posts %}
 {% endif %}
 
-<header class="home-feed-header">
-  <h1>Recent posts</h1>
-  <p>전체 <strong>{{ site.posts | size }}</strong>편</p>
-</header>
+<h1 class="visually-hidden">Recent posts</h1>
+{% include home-tabs.html active="articles" %}
 
 <div class="home-post-list">
   {% for post in home_posts %}
-    {% include home-post-card.html post=post %}
+    {% unless post.layout == "interactive" %}
+      {% include home-post-card.html post=post %}
+    {% endunless %}
   {% endfor %}
 </div>
 

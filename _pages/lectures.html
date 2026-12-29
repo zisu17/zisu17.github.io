@@ -1,0 +1,20 @@
+---
+title: "강의"
+description: "문서와 슬라이드로 볼 수 있는 강의 글 모음"
+layout: dashboard
+permalink: /lectures/
+author_profile: true
+sidebar:
+  nav: "categories"
+---
+
+{% assign lecture_posts = site.posts | where: "layout", "interactive" %}
+
+<h1 class="visually-hidden">{{ page.title }}</h1>
+{% include home-tabs.html active="lectures" %}
+
+<div class="home-post-list">
+  {% for post in lecture_posts %}
+    {% include home-post-card.html post=post %}
+  {% endfor %}
+</div>

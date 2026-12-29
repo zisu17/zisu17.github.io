@@ -13,7 +13,7 @@ layout: dashboard
 
 <div class="home-post-list">
   {% for post in category_posts %}
-    {% unless post.hidden %}
+    {% unless post.hidden and post.layout != "interactive" %}
       {% include home-post-card.html post=post %}
     {% endunless %}
   {% endfor %}

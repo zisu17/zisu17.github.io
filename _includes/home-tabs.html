@@ -1,0 +1,9 @@
+{% assign lecture_posts = site.posts | where: "layout", "interactive" %}
+{% assign article_count = site.posts | size | minus: lecture_posts.size %}
+
+<header class="home-feed-header home-feed-header--tabs">
+  <nav class="home-tabs" aria-label="글 종류">
+    <a href="{{ '/' | relative_url }}"{% if include.active == "articles" %} aria-current="page"{% endif %}>글 <span>{{ article_count }}</span></a>
+    <a href="{{ '/lectures/' | relative_url }}"{% if include.active == "lectures" %} aria-current="page"{% endif %}>강의 <span>{{ lecture_posts | size }}</span></a>
+  </nav>
+</header>

@@ -97,6 +97,43 @@ $home-aside-width-wide: 235px;
   }
 }
 
+.home-feed-header--tabs {
+  padding-bottom: 0;
+}
+
+.home-tabs {
+  display: flex;
+  gap: 1.25rem;
+
+  a {
+    margin-bottom: -1px;
+    padding-bottom: 0.75rem;
+    color: $home-muted;
+    border-bottom: 3px solid transparent;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+
+    &:hover {
+      color: $home-ink;
+    }
+
+    &[aria-current="page"] {
+      color: $home-ink;
+      border-bottom-color: $home-accent;
+    }
+  }
+
+  span {
+    margin-left: 0.15rem;
+    color: $home-muted;
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 .home-panel {
   padding: 0.8rem;
   background: #fff;
@@ -319,6 +356,15 @@ $home-aside-width-wide: 235px;
     font-size: 0.75rem;
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
+  }
+
+  &__badge {
+    padding: 0.05rem 0.45rem;
+    color: darken($home-accent, 14%);
+    background: rgba($home-accent, 0.13);
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
   }
 
   h2 {
