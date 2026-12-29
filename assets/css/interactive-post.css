@@ -30,13 +30,34 @@ html.deck-ready [data-after].shown{opacity:1;transform:none}
 [data-tab].is-on{color:#fff!important;box-shadow:inset 0 -2px 0 #FF984E}
 [data-nav].is-on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--acc)}
 [data-seg].is-on{background:var(--ink)!important;color:var(--bg)!important}
-[data-focus].is-on{color:var(--ink)!important;border-color:var(--acc)!important;background:var(--tint)!important}
+/* 구조도 위의 단계 줄: 상자 없이 글자만 둔다. 지금 단계는 주황 글자로 나타낸다(목차와 같은 규칙).
+   굵기는 글자 너비가 변하지 않게 획으로 더해, 단계가 바뀔 때 옆 글자가 밀리지 않는다. */
+.deck [data-gd] button[data-focus]{font:500 13.5px/20px Pretendard,sans-serif!important;letter-spacing:0!important;color:var(--sub)!important;background:none!important;border:0!important;border-radius:4px!important;height:auto!important;padding:6px 0!important;cursor:pointer;transition:color .2s!important}
+.deck [data-gd] button[data-focus]:hover,.deck [data-gd] button[data-focus].is-on{color:var(--acc-t)!important}
+.deck [data-gd] button[data-focus].is-on{-webkit-text-stroke:.45px currentColor}
+.deck [data-gd] :has(> button[data-focus]){gap:2px 22px!important}
+/* 재생 단추: 테두리 없는 작은 세모 하나 */
+.deck :is([data-act=gd-play],[data-act=replay]){display:inline-grid;place-items:center;flex:none;width:28px!important;height:28px!important;padding:0!important;font-size:11px!important;line-height:1!important;color:var(--mute)!important;background:none!important;border:0!important;border-radius:4px!important;cursor:pointer;transition:color .2s!important}
+.deck :is([data-act=gd-play],[data-act=replay]):hover{color:var(--acc-t)!important}
+/* 단계가 많아 줄이 넘어가도 재생 단추는 오른쪽 끝에 둔다. */
+.deck [data-gd] [data-act=gd-play]{margin-left:auto}
+.deck [data-gd] button:focus-visible,.deck [data-act=replay]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body[data-mode=present] .deck [data-gd] button[data-focus]{font-size:17px!important;line-height:26px!important}
+body[data-mode=present] .deck [data-gd] :has(> button[data-focus]){gap:2px 30px!important}
+body[data-mode=present] .deck :is([data-act=gd-play],[data-act=replay]){width:36px!important;height:36px!important;font-size:14px!important}
+/* 손가락으로 누르는 화면에서는 누를 자리를 넉넉히 둔다. */
+@media (hover:none){
+  .deck [data-gd] button[data-focus]{padding-block:12px!important}
+  .deck :is([data-act=gd-play],[data-act=replay]){width:44px!important;height:44px!important}
+}
 [data-top]{opacity:0;pointer-events:none}[data-top].is-on{opacity:1;pointer-events:auto}
 .gd-node,.gd-edge{transition:opacity .35s var(--e)}
 .gd-dim{opacity:.13}
 .gd-focus rect{stroke:#FF984E;stroke-opacity:1;stroke-width:2.5}
 .gd-edge.gd-flow path{stroke:#FF984E;stroke-opacity:1;stroke-width:2.2;stroke-dasharray:7 6;animation:dash .9s linear infinite}
 .deck details[open] [data-chev]{transform:rotate(45deg)}
+/* A small box for the mark, so turning it does not push past the row and make the list scroll sideways. */
+.deck details [data-chev]{display:block;width:18px;height:18px;line-height:18px!important;justify-self:center;overflow:clip}
 [data-still] [data-drift]{animation:none!important}
 html:not(.dark) body:not([data-mode=present]) [data-slide]:not(#cover):not([data-tone=orange]){--bg:#FFFFFF;--ink:#222222;--sub:#444444;--mute:#59626E;--line:#DADADA;--soft:#F5F6FA;--acc-t:#C24E00;--tint:#FFF4EC;--code:#1C1C1E;--good:#007E47;--bad:#C4001E;--good-bg:#E9F9F1;--bad-bg:#FFECEE;border-top:1px solid var(--line)}
 body:not([data-mode=present]) [data-stage]{max-width:1080px!important;padding:64px clamp(20px,5vw,48px)!important;min-height:0!important}
@@ -52,7 +73,14 @@ body:not([data-mode=present]) #sec-21>[aria-hidden]{display:none}
 body:not([data-mode=present]) #sec-21 [data-stage]{gap:20px}
 body:not([data-mode=present]) [style*="font-size:232px"]{font-size:88px!important;margin-left:0!important;line-height:1.1!important}
 body:not([data-mode=present]) [style*="font-size:52px"]{font-size:28px!important}
-body:not([data-mode=present]) [style*="font-size:120px"]{font-size:56px!important}
+body:not([data-mode=present]) [style*="font-size:120px"]{font-size:56px!important;margin-left:0!important}
+/* Chapter openers in the article: the headline stays the largest line and starts on the text edge, so its first letter is not cut. */
+body:not([data-mode=present]) [data-tone=orange] h2[data-step]{font-size:clamp(34px,7cqw,56px)!important;line-height:1.15!important;font-weight:900!important;margin-left:0!important}
+body:not([data-mode=present]) [data-tone=orange] h2[data-step] + p{font-size:20px!important;margin-top:10px!important}
+/* Corner rings on chapter openers. Without a set radius the mask reaches past the box and the rings end in a straight cut;
+   farthest-side keeps a whole quarter ring. In the article it follows the section's height and sits in the top corner, clear of the text. */
+[data-slide]:not(#cover)>[data-drift]{-webkit-mask:radial-gradient(circle farthest-side at 100% 100%,transparent 0 38%,#000 38.2% 99.6%,transparent 100%)!important;mask:radial-gradient(circle farthest-side at 100% 100%,transparent 0 38%,#000 38.2% 99.6%,transparent 100%)!important}
+body:not([data-mode=present]) [data-slide]:not(#cover)>[data-drift]{width:auto!important;height:min(70%,30vw)!important;aspect-ratio:1;top:0!important;bottom:auto!important;-webkit-mask:radial-gradient(circle farthest-side at 100% 0,transparent 0 38%,#000 38.2% 99.6%,transparent 100%)!important;mask:radial-gradient(circle farthest-side at 100% 0,transparent 0 38%,#000 38.2% 99.6%,transparent 100%)!important}
 body:not([data-mode=present]) [style*="font-size:76px"]{font-size:48px!important}
 body:not([data-mode=present]) [style*="font-size:68px"]{font-size:44px!important}
 body:not([data-mode=present]) [style*="font-size:64px"]{font-size:36px!important}
@@ -115,7 +143,7 @@ body[data-mode=present] [data-stage]{width:1280px!important;max-width:none!impor
 #contents-toggle {display:none;margin-left:-12px}
 #contents-toggle[aria-expanded=true] {color:#E86A16}
 body:not([data-mode=present]) .reader [data-stage] {padding:38px clamp(16px,3vw,42px)!important}
-/* 문서 보기의 표지: 본문 열 안의 둥근 카드. 큰 줄무늬 그림 대신 원 하나와 테두리 원만 둔다. 슬라이드 보기의 표지는 그대로다. */
+/* 문서 보기의 표지: 본문 열 안의 둥근 카드. 큰 줄무늬 그림 대신 원 하나와 테두리 원만 둔다. 슬라이드 보기의 표지 그림도 같은 원과 테두리 원이다(아래). */
 body:not([data-mode=present]) .reader #cover {margin-top:24px;border:0!important;border-radius:8px}
 html:not(.dark) body:not([data-mode=present]) .reader #cover {background:#F6F6F4!important}
 body:not([data-mode=present]) .reader #cover [data-stage] {padding:56px 48px!important;gap:16px!important;justify-content:flex-start!important}
@@ -132,6 +160,12 @@ body:not([data-mode=present]) .reader #cover>[aria-hidden]>:nth-child(3) {displa
 body:not([data-mode=present]) .reader #cover>[aria-hidden]::after {content:"";position:absolute;inset:0;border:1px solid #E86A16;border-radius:50%}
 body:not([data-mode=present]) .reader #cover + [data-slide] {border-top:0!important}
 body:not([data-mode=present]) .reader #cover + [data-slide] [data-stage] {padding-top:56px!important}
+/* 슬라이드 보기의 표지 그림: 문서 보기와 같은 원 하나와 테두리 원을 화면 크기에 맞춰 둔다.
+   줄무늬 고리는 가장자리가 계단처럼 끊겨 보여서 쓰지 않는다. */
+body[data-mode=present] #cover>[aria-hidden] {--s:min(94vh,76vw)!important}
+body[data-mode=present] #cover>[aria-hidden]>* {display:none}
+body[data-mode=present] #cover>[aria-hidden]>:nth-child(3) {display:block;left:14.3%!important;top:14.3%!important;width:71.4%!important;height:71.4%!important;background:#E86A16!important}
+body[data-mode=present] #cover>[aria-hidden]::after {content:"";position:absolute;inset:0;border:1px solid #E86A16;border-radius:50%}
 /* 밝은 화면에서 흰 바탕인 장은 도구 줄, 표지와 같은 선에서 시작한다. */
 @media(min-width:1024px){
   html:not(.dark) body:not([data-mode=present]) .reader [data-slide]:not(#cover):not([data-tone=orange]) [data-stage] {padding-inline:0!important}
@@ -142,6 +176,9 @@ body:not([data-mode=present]) .reader #cover + [data-slide] [data-stage] {paddin
 }
 body:not([data-mode=present]) .deck [data-slide] {border-bottom:1px solid var(--line)}
 body:not([data-mode=present]) .deck [data-stage] > div {min-width:0;max-width:100%;overflow-x:auto}
+/* 열에 맞추느라 작아진 그림은 누르면 그 장이 슬라이드로 열린다. 표시(data-zoom)는 스크립트가 붙인다. */
+body:not([data-mode=present]) .deck svg[data-zoom] {cursor:zoom-in}
+body:not([data-mode=present]) .deck svg[data-zoom] * {cursor:inherit!important}
 /* 열보다 넓은 표와 코드는 스크립트가 구한 비율(--fit)만큼 줄여 한 화면에 담는다. */
 body:not([data-mode=present]) .deck [data-fit] {zoom:var(--fit)}
 body:not([data-mode=present]) .deck [data-stage] > div[style*="flex:1"] > * {flex-shrink:0}
@@ -187,6 +224,16 @@ body[data-mode=present] [data-slide] {z-index:120}
   body:not([data-mode=present]) .reader [data-slide] h2 {font-size:24px!important}
   body:not([data-mode=present]) .reader [style*="repeat(auto-fit"] {grid-template-columns:minmax(0,1fr)!important}
   body:not([data-mode=present]) .reader [data-ex] {padding:18px!important}
+  body:not([data-mode=present]) .reader [data-tone=orange] h2[data-step] {font-size:30px!important}
+  body:not([data-mode=present]) .reader [data-tone=orange] h2[data-step] + p {font-size:18px!important}
+  /* Rows with a wide fixed first column have no room on a phone: put the label on its own line.
+     Both spellings are listed because a script that touches element.style rewrites the attribute with spaces. */
+  body:not([data-mode=present]) .reader :is([style*="grid-template-columns:330px 1fr"],[style*="grid-template-columns: 330px 1fr"]) {grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+  body:not([data-mode=present]) .reader :is([style*="grid-template-columns:170px repeat(3,1fr)"],[style*="grid-template-columns: 170px repeat(3, 1fr)"]) {grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:14px!important}
+  body:not([data-mode=present]) .reader :is([style*="grid-template-columns:170px repeat(3,1fr)"],[style*="grid-template-columns: 170px repeat(3, 1fr)"]) > :first-child {grid-column:1/-1}
+  body:not([data-mode=present]) .reader :is([style*="grid-template-columns:1fr 60px"],[style*="grid-template-columns: 1fr 60px"]) {grid-template-columns:minmax(0,1fr)!important}
+  body:not([data-mode=present]) .reader :is([style*="writing-mode:vertical-rl"],[style*="writing-mode: vertical-rl"]) {writing-mode:horizontal-tb!important;padding:10px 12px!important;flex-wrap:wrap}
+  body:not([data-mode=present]) .reader pre:is([style*="21px"]) {font-size:15px!important}
   [data-hud-pill] {width:96vw;justify-content:center}
   [data-hud-pill] button {padding-inline:6px!important;white-space:nowrap}
 }
@@ -202,7 +249,13 @@ body:not([data-mode=present]) .deck [data-stage] > div[style*="flex:1"] > [style
 /* Keep the 16:9 baseline, allowing dense slides to grow before scaling. */
 body[data-mode=present] [data-stage] > * {flex-shrink:0}
 body[data-mode=present] [data-stage] {transform-origin:center center}
-.deck [data-stage] svg[viewBox] {min-width:0!important;height:auto}
+.deck [data-stage] svg[viewBox] {height:auto}
+/* Wide screens and slides fit a diagram to its box. On a phone, a diagram in its own scroll box keeps its readable width and scrolls sideways. */
+@media (min-width:651px) { .deck [data-stage] svg[viewBox] {min-width:0!important} }
+@media (max-width:650px) {
+  body[data-mode=present] .deck [data-stage] svg[viewBox],
+  .deck [data-stage] :not([style*="overflow-x:auto"]) > svg[viewBox] {min-width:0!important}
+}
 .deck [data-stage] [style*="display:grid"] > * {min-width:0}
 body:not([data-mode=present]) .deck {container-type:inline-size}
 @container (max-width: 840px) {

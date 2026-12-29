@@ -14,18 +14,18 @@ class InteractivePost {
     } else if (base) {
       this.q('[data-audio-hint]').forEach(icon => icon.remove());
     }
-    document.fonts?.ready.then(() => { this.fit(); this.fitWide(); });
+    document.fonts?.ready.then(() => { this.fit(); this.fitWide(); this.markZoom(); });
     // 본문 열의 너비가 바뀌면(창 크기, 보기 전환) 넓은 표를 다시 맞춘다.
     const deck = d.querySelector('.deck');
     let deckWidth = 0;
     new ResizeObserver(() => {
       if (Math.abs(deck.clientWidth - deckWidth) < 2) return;
       deckWidth = deck.clientWidth;
-      requestAnimationFrame(() => this.fitWide());
+      requestAnimationFrame(() => { this.fitWide(); this.markZoom(); });
     }).observe(deck);
     this.onClick = e => this.click(e);
     this.onKey = e => this.key(e);
-    this.onResize = () => this.fit();
+    this.onResize = () => { this.fit(); this.markZoom(); };
     this.onScroll = () => {
       if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; this.scroll(); });
     };
@@ -76,6 +76,17 @@ class InteractivePost {
       left.forEach(job => { job.ratio *= job.box.clientWidth / job.box.scrollWidth; });
       left.forEach(apply);
     }
+  }
+  // 문서 보기에서 본문 열에 맞추느라 작아진 그림에 표시를 붙인다. 표시가 붙은 그림은 누르면 그 장이 슬라이드로 열린다.
+  // 글자가 든 큰 그림이 원래 크기의 3/4 아래로 줄었고, 슬라이드로 열면 지금보다 뚜렷이 커질 때만 붙인다(휴대전화에서는 붙지 않는다).
+  markZoom() {
+    if (this.presenting()) return;
+    const stage = Math.min(innerWidth / 1280, innerHeight / 720);
+    this.q('.deck [data-stage] svg[viewBox]').forEach(svg => {
+      const full = svg.viewBox.baseVal.width, now = svg.getBoundingClientRect().width;
+      const small = full >= 600 && now > 0 && now / full < .75 && Math.min(full, 1120) * stage > now * 1.15 && !!svg.querySelector('text');
+      svg.toggleAttribute('data-zoom', small);
+    });
   }
   t(fn, ms) { const id = setTimeout(() => { this.timers = this.timers.filter(x => x !== id); fn(); }, this.reduced ? 0 : ms); this.timers.push(id); }
   clearTimers() { this.timers.forEach(clearTimeout); this.timers = []; }
@@ -173,6 +184,7 @@ class InteractivePost {
     const sl = this.slides();
     sl.forEach(s => { s.classList.remove('on'); s.dataset.live = '1'; s.classList.add('live'); this.q('[data-step]', s).forEach(el => el.classList.add('shown')); });
     this.fit();
+    this.markZoom();
     const s = sl[this.cur];
     if (s) scrollTo(0, s.getBoundingClientRect().top + scrollY - this.offset);
     this.scroll();
@@ -271,6 +283,8 @@ class InteractivePost {
   }
 
   click(e) {
+    const art = !this.presenting() && e.target.closest ? e.target.closest('svg[data-zoom]') : null;
+    if (art) { this.present(this.slides().indexOf(art.closest('[data-slide]'))); return; }
     const el = e.target.closest ? e.target.closest('[data-act],[data-nav],[data-goto],[data-focus],[data-tab]') : null;
     if (!el) return;
     if (el.dataset.nav || el.dataset.goto) {
@@ -323,7 +337,7 @@ class InteractivePost {
   gdBox() { return this.gdB || document.querySelector('[data-gd]'); }
   gdStop() {
     if (this.gd.timer) { clearInterval(this.gd.timer); this.gd.timer = null; }
-    this.q('[data-act="gd-play"]').forEach(b => { b.textContent = '▶ 순서대로 재생'; });
+    this.q('[data-act="gd-play"]').forEach(b => { b.textContent = b.dataset.play || '▶ 순서대로 재생'; });
   }
   gdAll(one) {
     if (!one) { this.q('[data-gd]').forEach(b => this.gdAll(b)); return; }
@@ -348,12 +362,15 @@ class InteractivePost {
   }
   gdPlay(btn) {
     const gb = btn.closest('[data-gd]'); if (this.gdB !== gb) { this.gdAll(); this.gdB = gb; }
-    const n = this.q('[data-focus]', this.gdBox()).length;
-    const step = () => this.gdApply((this.gd.cur + 1) % n);
+    /* Boxes may carry data-focus too. Only the step buttons play. */
+    const n = this.q('[data-focus]:not(.gd-node)', this.gdBox()).length;
+    /* A button with data-play names itself, plays the steps once and returns to the whole picture. */
+    const once = btn.dataset.play != null;
+    const step = () => { if (once && this.gd.cur + 1 >= n) this.gdAll(gb); else this.gdApply((this.gd.cur + 1) % n); };
     if (this.reduced) { step(); return; }
-    if (this.gd.timer) { this.gdStop(); return; }
-    btn.textContent = '⏸ 정지';
-    if (this.gd.cur < 0) this.gdApply(0);
+    if (this.gd.timer) { if (once) this.gdAll(gb); else this.gdStop(); return; }
+    btn.textContent = btn.dataset.stop || '⏸ 정지';
+    if (once || this.gd.cur < 0 || this.gd.cur >= n) this.gdApply(0);
     this.gd.timer = setInterval(step, 2800);
   }
 
