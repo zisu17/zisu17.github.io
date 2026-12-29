@@ -38,11 +38,28 @@ layout: default
       <section class="page__content" itemprop="text">
         {% if page.toc %}
           <aside class="sidebar__right {% if page.toc_sticky %}sticky{% endif %}">
-            <nav class="toc">
-              <header><h4 class="nav__title"><i class="fas fa-{{ page.toc_icon | default: 'file-alt' }}"></i> {{ page.toc_label | default: site.data.ui-text[site.locale].toc_label | default: "On this page" }}</h4></header>
-              {% include toc.html sanitize=true html=content h_min=1 h_max=6 class="toc__menu" skip_no_ids=true %}
+            {% assign toc_label = page.toc_label | default: site.data.ui-text[site.locale].toc_label | default: "On this page" %}
+            <nav class="toc" aria-label="{{ toc_label }}">
+              <header><h4 class="nav__title">{{ toc_label }}</h4></header>
+              <button class="toc__toggle" type="button" aria-expanded="false" aria-controls="toc-menu">
+                {% include icon.html name="list" size=16 %}<span>{{ toc_label }}</span>{% include icon.html name="down" size=16 %}
+              </button>
+              {% include toc.html sanitize=true html=content h_min=1 h_max=6 class="toc__menu" id="toc-menu" skip_no_ids=true %}
             </nav>
           </aside>
+          <script>
+            // 좁은 화면에서는 목차를 접어 두고 버튼으로 펼친다.
+            (function () {
+              var nav = document.currentScript.previousElementSibling.querySelector('.toc');
+              var button = nav.querySelector('.toc__toggle');
+              function show(open) {
+                nav.classList.toggle('is-open', open);
+                button.setAttribute('aria-expanded', String(open));
+              }
+              button.addEventListener('click', function () { show(!nav.classList.contains('is-open')); });
+              nav.addEventListener('click', function (event) { if (event.target.closest('.toc__menu a')) show(false); });
+            })();
+          </script>
         {% endif %}
         {{ content }}
         {% if page.link %}<div><a href="{{ page.link }}" class="btn btn--primary">{{ site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}

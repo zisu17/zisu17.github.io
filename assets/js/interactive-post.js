@@ -177,7 +177,7 @@ class InteractivePost {
     const measure = () => {
       const height = Math.ceil(header?.getBoundingClientRect().height || 0);
       document.body.style.setProperty('--header', height + 'px');
-      this.offset = height + 55;
+      this.offset = height + 61;
     };
     measure();
     if (header) new ResizeObserver(measure).observe(header);
@@ -198,7 +198,11 @@ class InteractivePost {
       if (!groups.has(name)) {
         const group = document.createElement('details');
         const title = document.createElement('summary');
-        title.textContent = name;
+        // 장 번호를 좁은 칸에 따로 둬서 이름의 시작점을 맞춘다.
+        const mark = name.indexOf(' ');
+        const no = document.createElement('span');
+        no.textContent = mark > 0 ? name.slice(0, mark) : '';
+        title.append(no, mark > 0 ? name.slice(mark + 1) : name);
         group.append(title);
         this.nav.append(group);
         groups.set(name, group);

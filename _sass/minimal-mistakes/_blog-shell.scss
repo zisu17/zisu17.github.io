@@ -1,0 +1,89 @@
+/* ==========================================================================
+   BLOG SHELL
+   좁은 화면에서 왼쪽 메뉴를 대신하는 메뉴
+   ========================================================================== */
+
+// 헤더 바로 아래에 펼쳐지고, 길면 그 안에서 스크롤한다.
+.site-drawer {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  z-index: 998;
+  max-height: calc(100vh - var(--header-h));
+  max-height: calc(100dvh - var(--header-h));
+  padding: 16px 16px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: $background-color;
+  border-bottom: 1px solid $blog-line;
+
+  &[hidden] {
+    display: none;
+  }
+
+  @include breakpoint($large) {
+    display: none;
+  }
+}
+
+.site-drawer__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.site-drawer__avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.site-drawer__links {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+
+  a {
+    display: block;
+    padding: 12px 16px 12px 0;
+    color: $blog-ink;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 20px;
+    text-decoration: none;
+  }
+}
+
+// 손가락으로 누르기 쉽게 줄을 키운다.
+.site-drawer .nav__items {
+  .nav__group + .nav__group {
+    margin-top: 24px;
+  }
+
+  .nav__group > .nav__sub-title {
+    font-size: 13.5px;
+  }
+
+  .nav__children a {
+    padding: 12px 8px;
+    font-size: 15px;
+  }
+
+  .nav__count {
+    font-size: 12px;
+  }
+}
+
+@include breakpoint(max-width $large - 1px) {
+  .blog-sidebar {
+    display: none;
+  }
+}

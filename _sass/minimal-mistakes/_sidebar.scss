@@ -19,32 +19,18 @@
 
   @include breakpoint($large) {
     float: left;
-    width: calc(#{$left-sidebar-width-narrow} - 1em);
+    width: var(--shell-side);
 
     &.sticky {
       overflow-y: auto;
-      top: 3.5em;
-      /* calculate height of nav list
-         viewport height - nav height - masthead x-padding
-      */
-      max-height: calc(100vh - #{$nav-height} - 2em);
+      top: calc(var(--header-h) + 24px);
+      max-height: calc(100vh - var(--header-h) - 48px);
     }
   }
 
-  @include breakpoint($x-large) {
-    width: calc(#{$left-sidebar-width} - 1em);
-
-  }
-
+  // 왼쪽 끝선에 맞춘다.
   > * {
-    /* sidebar left top & right margin */
-    // margin-top:1.2em;
-    /* 2022.01.25 avatar img margin top decrease */
-    // margin-top: 2.5em;
-    margin-top: 0.8em;
-    margin-bottom: 1em;
-    margin-left: 5%;
-    margin-right: 5%;
+    margin: 0;
   }
 
   h2,
@@ -74,30 +60,35 @@
   }
 }
 
+// 넓은 화면에서는 글 오른쪽에 남겨 둔 자리에 글 높이만큼 세로 칸을 만들고,
+// 그 안에서 목차가 스크롤을 따라온다. 글 제목과 같은 높이에서 시작한다.
 .sidebar__right {
   margin-bottom: 1em;
 
   @include breakpoint($large) {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: $right-sidebar-width-narrow;
-    margin-right: -1 * $right-sidebar-width-narrow;
-    padding-left: 5em;
-    z-index: 10;
-
+    &,
     &.sticky {
-      @include clearfix();
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--shell-side);
+      margin: 0;
+      z-index: 10;
+    }
+
+    .toc {
       position: -webkit-sticky;
       position: sticky;
-      top: 7em;
-      float: right;
-    }
-  }
+      top: calc(var(--header-h) + 24px);
+      max-height: calc(100vh - var(--header-h) - 48px);
+      overflow-y: auto;
+      scrollbar-width: none;
 
-  @include breakpoint($x-large) {
-    width: $right-sidebar-width;
-    margin-right: -1 * $right-sidebar-width;
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
   }
 }
 
@@ -128,11 +119,11 @@
   }
 
   img {
-    max-width: 80px;
-    align-items: center;
-    background-attachment: fixed;
-    margin-top: 25px;
-    margin-bottom: 10px;
+    display: block;
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    margin: 0 0 24px;
 
     @include breakpoint($large) {
       padding: 0px;
@@ -370,18 +361,6 @@
 
     &::-webkit-scrollbar {
       display: none;
-    }
-
-    .nav__items {
-      margin-bottom: 0.5rem;
-
-      .nav__group + .nav__group {
-        margin-top: 0.75rem;
-      }
-
-      .nav__children li {
-        padding-block: 0;
-      }
     }
   }
 }

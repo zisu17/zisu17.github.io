@@ -8,11 +8,8 @@ html {
   /* apply a natural box layout model to all elements */
   box-sizing: border-box;
   background-color: $background-color;
-  font-size: 14px;
-
-  @include breakpoint($medium) {
-    font-size: 14px;
-  }
+  // 한 열로 읽는 좁은 화면은 본문이 16px가 되게 넓은 화면과 같은 기준 크기를 쓴다.
+  font-size: 18px;
 
   @include breakpoint($large) {
     font-size: 16px;

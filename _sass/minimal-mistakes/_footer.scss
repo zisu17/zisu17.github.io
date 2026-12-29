@@ -8,25 +8,26 @@
   margin-left: 0;
   margin-right: 0;
   width: 100%;
-  margin-top: 3em;
-  color: $muted-text-color;
+  margin-top: 56px;
+  color: $blog-sub;
   -webkit-animation: $intro-transition;
   animation: $intro-transition;
   -webkit-animation-delay: 0.45s;
   animation-delay: 0.45s;
   background-color: $footer-background-color;
 
+  // 저작권 줄은 왼쪽, 피드 링크는 오른쪽
   footer {
-    @include clearfix;
-    margin-left: auto;
-    margin-right: auto;
-    margin-top: 2em;
-    max-width: 100%;
-    padding: 0 1em 2em;
-
-    @include breakpoint($x-large) {
-      max-width: $x-large;
-    }
+    @include blog-container;
+    padding-top: 40px;
+    padding-bottom: 48px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    font-family: $sans-serif;
+    font-size: blog-rem(13.5);
+    line-height: 20px;
   }
 
   a {
@@ -37,49 +38,20 @@
       text-decoration: underline;
     }
   }
-
-  .fas,
-  .fab,
-  .far,
-  .fal {
-    color: $muted-text-color;
-  }
-}
-
-.page__footer-copyright {
-  font-family: $global-font-family;
-  font-size: $type-size-7;
 }
 
 .page__footer-follow {
+  order: 2;
+
   ul {
     margin: 0;
     padding: 0;
+    display: flex;
+    gap: 16px;
     list-style-type: none;
   }
 
   li {
-    display: inline-block;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    font-family: $sans-serif-narrow;
-    font-size: $type-size-6;
-    text-transform: uppercase;
-  }
-
-  li + li:before {
-    content: "";
-    padding-right: 5px;
-  }
-
-  a {
-    padding-right: 10px;
-    font-weight: bold;
-  }
-
-  .social-icons {
-    a {
-      white-space: nowrap;
-    }
+    margin: 0;
   }
 }

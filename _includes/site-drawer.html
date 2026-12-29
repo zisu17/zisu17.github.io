@@ -1,0 +1,35 @@
+{% comment %}좁은 화면에서 헤더의 메뉴 버튼으로 여닫는 메뉴. 넓은 화면에서는 왼쪽 메뉴가 대신한다.{% endcomment %}
+{% assign drawer_author = site.data.authors[page.author] | default: site.author %}
+<div class="site-drawer" id="site-drawer" hidden>
+  <div class="site-drawer__top">
+    {% if drawer_author.avatar %}
+      <img class="site-drawer__avatar" src="{{ drawer_author.avatar | relative_url }}" alt="{{ drawer_author.name }}" width="40" height="40">
+    {% endif %}
+    <ul class="site-drawer__links">
+      {%- for link in site.data.navigation.main -%}
+        <li><a href="{{ link.url | relative_url }}">{{ link.title }}</a></li>
+      {%- endfor -%}
+    </ul>
+  </div>
+  {% if page.lecture_index or page.layout == "interactive" %}
+    {% include lecture-nav.html %}
+  {% else %}
+    {% include nav_list nav="categories" %}
+  {% endif %}
+</div>
+<script>
+  (function () {
+    var button = document.querySelector('.masthead__menu-toggle');
+    var drawer = document.getElementById('site-drawer');
+    if (!button || !drawer) return;
+    function show(open) {
+      drawer.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
+    button.addEventListener('click', function () { show(drawer.hidden); });
+    drawer.addEventListener('click', function (event) { if (event.target.closest('a')) show(false); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') show(false); });
+    // 넓은 화면으로 바뀌면 닫아 둔다.
+    window.matchMedia('(min-width: 64em)').addEventListener('change', function () { show(false); });
+  })();
+</script>

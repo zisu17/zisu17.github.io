@@ -1,6 +1,5 @@
 /* Keep the idle button between the chapter name and the slide number. */
 .reader-tools [data-act=present] {display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-.reader-tools [data-audio-hint] {flex:none}
 body[data-mode=present] .deck [data-slide] {
   box-sizing:border-box;
   padding-bottom:var(--lesson-height,0px);

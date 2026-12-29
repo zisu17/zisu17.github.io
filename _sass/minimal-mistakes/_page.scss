@@ -4,18 +4,15 @@
 
 #main {
   @include clearfix;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1em;
-  padding-right: 1em;
+  @include blog-container;
+  padding-top: 24px;
   -webkit-animation: $intro-transition;
   animation: $intro-transition;
-  max-width: 100%;
   -webkit-animation-delay: 0.15s;
   animation-delay: 0.15s;
 
-  @include breakpoint($x-large) {
-    max-width: $max-width;
+  @include breakpoint($large) {
+    padding-top: 40px;
   }
 }
 
@@ -37,27 +34,26 @@ body {
 }
 
 .page {
+  // 왼쪽 메뉴 옆에 본문을 두고 오른쪽에는 목차가 들어갈 자리를 남긴다.
   @include breakpoint($large) {
+    position: relative;
     float: right;
-    
-    width: calc(100% - #{$left-sidebar-width-narrow});
-    padding-right: $right-sidebar-width-narrow;
-    /* 2022.01.19 gap between sidebar and page */
-    padding-left: 3em;
-  }
-
-  @include breakpoint($x-large) {
-    
-    width: calc(100% - #{$left-sidebar-width});
-    padding-right: $right-sidebar-width;
-    /* 2022.01.19 gap between sidebar and page */
-    padding-left: 3em;
+    width: calc(100% - var(--shell-side));
+    padding-left: var(--shell-gap);
+    padding-right: calc(var(--shell-side) + var(--shell-gap));
   }
 
   .page__inner-wrap {
     float: left;
-    margin-top: 1em;
-    padding-top: 1em;
+    margin-top: 0;
+    padding-top: 0;
+
+    // 날짜 줄이 float라서 제목 묶음이 그 높이까지 감싸게 한다.
+    > header {
+      display: flow-root;
+      margin-bottom: 40px;
+    }
+
     margin-left: 0;
     margin-right: 0;
     width: 100%;
@@ -73,18 +69,48 @@ body {
       width: 100%;
       clear: both;
     }
+
+    // 목차 칸이 본문이 아니라 글 전체를 기준으로 자리를 잡게 한다.
+    .page__content {
+      @include breakpoint($large) {
+        position: static;
+      }
+    }
   }
 }
 
 .page__title {
-  margin-top: 0;
-  line-height: 1.5;
-  font-size: $type-size-3;
+  margin: 0;
+  line-height: 1.4;
+  font-size: 24px;
+  // 낱말 가운데에서 줄이 바뀌지 않게 한다.
+  word-break: keep-all;
+  overflow-wrap: break-word;
+
+  @include breakpoint($large) {
+    line-height: 1.5;
+    font-size: $type-size-3;
+  }
 
   & + .page__meta {
-    margin-top: -0.5em;
-    font-size: $type-size-6;
+    margin: 12px 0 0;
+    color: $blog-muted;
+    font-size: blog-rem(13.5);
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
   }
+}
+
+.page__meta-date,
+.page__meta-readtime {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.line-icon {
+  flex: none;
+  vertical-align: -0.15em;
 }
 
 .page__lead {
@@ -95,9 +121,94 @@ body {
 .page__content {
   font-size: 0.9em;
   font-weight: normal;
+  // 한글 낱말 가운데에서 줄이 바뀌지 않게 한다.
+  word-break: keep-all;
+  overflow-wrap: break-word;
 
   h1 {
     font-weight: bold;
+  }
+
+  // 아래 규칙은 본문에 바로 놓인 글 요소만 다룬다. 글 안에 넣은 도해 블록은 자기 스타일을 따른다.
+
+  > p,
+  > ul,
+  > ol,
+  > blockquote {
+    margin-top: 0;
+    margin-bottom: 1.25em;
+  }
+
+  > h2 {
+    margin: 56px 0 16px;
+    line-height: 1.5;
+  }
+
+  > h3 {
+    margin: 40px 0 12px;
+    line-height: 1.5;
+  }
+
+  > h4 {
+    margin: 32px 0 8px;
+    line-height: 1.5;
+  }
+
+  // 구분선 바로 뒤의 제목과 본문 맨 처음의 제목(앞에 보이는 글 요소가 없는 제목)은 위 여백을 두지 않는다.
+  > hr + h2,
+  > hr + h3,
+  > h2:not(:is(p, ul, ol, h2, h3, h4, hr, div, figure, table, blockquote, pre) ~ h2),
+  > h3:not(:is(p, ul, ol, h2, h3, h4, hr, div, figure, table, blockquote, pre) ~ h3) {
+    margin-top: 0;
+  }
+
+  > p a,
+  > ul a,
+  > ol a,
+  > blockquote a,
+  > table a {
+    color: $blog-accent-text;
+    text-decoration: underline;
+    text-decoration-color: rgba($blog-accent, 0.5);
+    text-underline-offset: 3px;
+
+    &:visited {
+      color: $blog-accent-text;
+    }
+
+    &:hover {
+      color: $blog-accent;
+    }
+  }
+
+  > table {
+    font-size: blog-rem(13.5);
+    line-height: 1.6;
+
+    thead {
+      background: none;
+      border-bottom: 0;
+    }
+
+    th {
+      padding: 10px 12px;
+      font-weight: 600;
+      border-bottom: 1px solid $blog-ink;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid $blog-line;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
   }
 
 	h1, h2, h3, h4, h5, h6 {
@@ -134,7 +245,6 @@ body {
     }
 
     &:hover {
-      color: rgba(#000, 0.7);
       img {
         box-shadow: 0 0 10px rgba(#000, 0.3);
       }
@@ -305,6 +415,36 @@ body {
   }
 }
 
+// 글 아래의 Tags, Categories, Updated 줄
+footer.page__meta {
+  margin-top: 40px;
+  color: $blog-sub;
+  font-size: blog-rem(13.5);
+  line-height: 20px;
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 10px 8px 0;
+    font-weight: 600;
+  }
+
+  .page__date strong {
+    margin: 0 5px 0 0;
+  }
+
+  [itemprop="keywords"] {
+    display: contents;
+  }
+}
+
 .page__meta-title {
   margin-bottom: 10px;
   font-size: $type-size-6;
@@ -325,10 +465,6 @@ body {
   .sep {
     display: none;
   }
-
-  strong {
-    margin-right: 10px;
-  }
 }
 
 .page__taxonomy-item {
@@ -342,7 +478,7 @@ body {
 
   &:hover {
     text-decoration: none;
-    color: $link-color-hover;
+    color: $blog-accent;
   }
 }
 
@@ -542,11 +678,9 @@ body {
 
   @include breakpoint($large) {
     float: right;
-    width: calc(100% - #{$left-sidebar-width-narrow});
-  }
-
-  @include breakpoint($x-large) {
-    width: calc(100% - #{$left-sidebar-width});
+    // 본문과 같은 선에서 시작하고 오른쪽 목차 자리까지 쓴다.
+    width: calc(100% - var(--shell-side));
+    padding-left: var(--shell-gap);
   }
 
   a {

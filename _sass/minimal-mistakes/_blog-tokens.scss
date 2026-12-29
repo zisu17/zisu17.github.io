@@ -1,0 +1,75 @@
+/* ==========================================================================
+   BLOG TOKENS
+   헤더, 목록, 글 상세, 강의 화면이 함께 쓰는 색과 배치 값
+   ========================================================================== */
+
+// 색: 검정 글자, 투명도로 만든 회색 두 단계, 주황 하나
+$blog-accent: #e86a16;
+$blog-accent-text: #b05011; // 흰 바탕 위의 작은 주황 글자
+$blog-tint: #fcece1;
+$blog-ink: #000;
+$blog-sub: rgba(0, 0, 0, 0.72);
+$blog-muted: rgba(0, 0, 0, 0.58);
+$blog-line: rgba(0, 0, 0, 0.1);
+$blog-rule: rgba(0, 0, 0, 0.86); // 목록 제목 아래의 진한 선
+$blog-soft: #f6f6f4;
+
+// 본문 열 너비 624 + 양쪽 메뉴 240 + 사이 간격 64 두 번
+$blog-shell-width: 1232px;
+
+// 글자 크기는 넓은 화면의 기준 크기 18px에서 잰 값으로 적는다.
+@function blog-rem($px) {
+  @return ($px / 18) * 1rem;
+}
+
+// 헤더, 본문, 바닥글이 같은 왼쪽·오른쪽 끝에서 시작하게 한다.
+@mixin blog-container {
+  width: 100%;
+  max-width: calc(#{$blog-shell-width} + 2 * var(--shell-pad));
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--shell-pad);
+  padding-right: var(--shell-pad);
+  box-sizing: border-box;
+}
+
+// 왼쪽 메뉴와 오른쪽 목차의 제목
+@mixin blog-side-title {
+  margin: 0 0 4px;
+  padding: 0;
+  color: $blog-sub;
+  font-family: $sans-serif;
+  font-size: blog-rem(13.5);
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+// 왼쪽 메뉴와 오른쪽 목차의 항목
+@mixin blog-side-item {
+  padding: 3px 8px;
+  color: $blog-ink;
+  font-size: blog-rem(13.5);
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+:root {
+  --header-h: 56px;
+  --shell-pad: 16px;
+  --shell-side: 240px;
+  --shell-gap: 64px;
+}
+
+@include breakpoint($large) {
+  :root {
+    --header-h: 88px;
+    --shell-pad: 24px;
+    // 화면이 1024에서 1280으로 넓어지는 동안 메뉴는 200에서 240, 간격은 32에서 64로 커진다.
+    --shell-side: clamp(200px, 18.75vw, 240px);
+    --shell-gap: clamp(32px, calc(12.5vw - 96px), 64px);
+  }
+}

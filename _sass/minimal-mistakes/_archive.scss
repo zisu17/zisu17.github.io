@@ -3,19 +3,13 @@
    ========================================================================== */
 
 .archive {
-  margin-top: 1em;
   margin-bottom: 2em;
-  padding-left: 1.5em;
 
   @include breakpoint($large) {
     float: right;
-    width: calc(100% - #{$left-sidebar-width-narrow});
-    padding-right: $right-sidebar-width-narrow;
-  }
-
-  @include breakpoint($x-large) {
-    width: calc(100% - #{$left-sidebar-width});
-    padding-right: $right-sidebar-width;
+    width: calc(100% - var(--shell-side));
+    padding-left: var(--shell-gap);
+    padding-right: calc(var(--shell-side) + var(--shell-gap));
   }
 }
 
@@ -153,11 +147,7 @@
     /* extend grid elements to the right */
 
     @include breakpoint($large) {
-      margin-right: -1 * $left-sidebar-width-narrow;
-    }
-
-    @include breakpoint($x-large) {
-      margin-right: -1 * $left-sidebar-width;
+      margin-right: calc(-1 * (var(--shell-side) + var(--shell-gap)));
     }
   }
 }

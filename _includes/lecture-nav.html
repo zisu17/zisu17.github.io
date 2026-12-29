@@ -3,15 +3,13 @@
 {% assign lectures_url = '/lectures/' | relative_url %}
 
 <nav class="nav__list nav__list--lectures">
-  <input id="ac-toc" name="accordion-toc" type="checkbox" />
-  <label for="ac-toc">{{ site.data.ui-text[site.locale].menu_label | default: "Toggle Menu" }}</label>
   <ul class="nav__items">
     <li class="nav__group">
-      <span class="nav__sub-title">강의</span>
+      <span class="nav__sub-title">Lectures</span>
       <ul class="nav__children">
         <li>
           <a href="{{ lectures_url }}" data-lecture-topic=""{% if page.lecture_index %} class="active" aria-current="true"{% endif %}>
-            <span>전체</span>
+            <span>All</span>
             <span class="nav__count">{{ lecture_posts | size }}</span>
           </a>
         </li>

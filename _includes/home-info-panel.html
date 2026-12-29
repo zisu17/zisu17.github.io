@@ -1,9 +1,7 @@
 {% comment %}강의 탭에서는 분야별 개수를 강의만 센다.{% endcomment %}
 {% assign panel_posts = site.posts %}
-{% assign panel_label = "글" %}
 {% if page.lecture_index %}
   {% assign panel_posts = site.posts | where: "layout", "interactive" %}
-  {% assign panel_label = "강의" %}
 {% endif %}
 {% assign data_posts = panel_posts | where: "nav_section", "data" %}
 {% assign engineering_posts = panel_posts | where: "nav_section", "engineering" %}
@@ -11,20 +9,10 @@
 {% assign project_posts = panel_posts | where: "nav_section", "projects" %}
 {% assign home_tags = "Spark,Iceberg,Airflow,dbt,PostgreSQL,Parquet,DuckDB,MCP,AI" | split: "," %}
 
-<section class="home-panel home-panel--search">
-  <button class="search__toggle" type="button" aria-label="블로그 글 검색 열기">
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
-      <circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
-      <path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-    </svg>
-    <span>글 제목·내용 검색</span>
-  </button>
-</section>
-
 {% assign calendar_post = site.posts.first %}
 <section class="home-panel home-calendar" data-home-calendar data-year="{{ calendar_post.date | date: '%Y' }}" data-month="{{ calendar_post.date | date: '%m' }}">
   <header>
-    <h2>{{ calendar_post.date | date: "%Y년 %-m월" }}</h2>
+    <h2>{{ calendar_post.date | date: "%Y.%m" }}</h2>
     <span>글 발행일</span>
   </header>
   <div class="home-calendar__weekdays" aria-hidden="true">
@@ -37,8 +25,8 @@
   <p class="home-calendar__legend"><i></i> 글 발행</p>
 </section>
 
-<section class="home-panel">
-  <header><h2>분야별 {{ panel_label }}</h2><span>전체 {{ panel_posts | size }}편</span></header>
+<section class="home-panel" aria-label="분야별 글 수">
+  <header><h2>Topics</h2><span>전체 {{ panel_posts | size }}편</span></header>
   <div class="home-section-bar" role="img" aria-label="DATA {{ data_posts | size }}편, ENGINEERING {{ engineering_posts | size }}편, PHYSICAL AI {{ physical_ai_posts | size }}편, PROJECTS {{ project_posts | size }}편">
     <i style="--count: {{ data_posts | size }}"></i>
     <i style="--count: {{ engineering_posts | size }}"></i>
@@ -53,8 +41,8 @@
   </dl>
 </section>
 
-<section class="home-panel">
-  <header><h2>태그</h2></header>
+<section class="home-panel" aria-label="태그">
+  <header><h2>Tags</h2></header>
   <div class="home-tag-list">
     {% for tag in home_tags %}
       {% assign tag_slug = tag | slugify | downcase %}
