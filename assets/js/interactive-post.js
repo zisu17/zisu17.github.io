@@ -14,7 +14,15 @@ class InteractivePost {
     } else if (base) {
       this.q('[data-audio-hint]').forEach(icon => icon.remove());
     }
-    document.fonts?.ready.then(() => this.fit());
+    document.fonts?.ready.then(() => { this.fit(); this.fitWide(); });
+    // 본문 열의 너비가 바뀌면(창 크기, 보기 전환) 넓은 표를 다시 맞춘다.
+    const deck = d.querySelector('.deck');
+    let deckWidth = 0;
+    new ResizeObserver(() => {
+      if (Math.abs(deck.clientWidth - deckWidth) < 2) return;
+      deckWidth = deck.clientWidth;
+      requestAnimationFrame(() => this.fitWide());
+    }).observe(deck);
     this.onClick = e => this.click(e);
     this.onKey = e => this.key(e);
     this.onResize = () => this.fit();
@@ -38,6 +46,37 @@ class InteractivePost {
   q(s, r) { return Array.from((r || document).querySelectorAll(s)); }
   slides() { return this.q('[data-slide]'); }
   presenting() { return document.body.dataset.mode === 'present'; }
+
+  // 문서 보기에서 본문 열보다 넓은 표와 코드는 가로로 밀지 않아도 되게 열 너비에 맞춰 줄인다.
+  // 60% 아래로 줄여야 하는 좁은 화면에서는 글자가 너무 작아지므로 줄이지 않고 가로로 민다.
+  fitWide() {
+    if (this.presenting()) return;
+    this.wide ??= this.q('.deck [data-stage] > div, .deck [data-stage] [style*="overflow-x:auto"], .deck [data-stage] pre');
+    this.q('.deck [data-fit]').forEach(el => { el.removeAttribute('data-fit'); el.style.removeProperty('--fit'); });
+    const jobs = [];
+    this.wide.forEach(box => {
+      if (box.scrollWidth <= box.clientWidth + 2) return;
+      const style = getComputedStyle(box);
+      if (style.overflowX !== 'auto' && style.overflowX !== 'scroll') return;
+      // 넓은 것 하나만 감싼 상자는 그 하나를, 여러 줄을 담은 상자와 코드는 상자째로 줄인다.
+      // 슬라이드 바로 아래의 묶음은 다른 글도 담고 있으므로 건드리지 않는다.
+      const whole = box.tagName === 'PRE' || (box.children.length > 1 && !box.parentElement.hasAttribute('data-stage'));
+      const target = whole ? box : box.children.length === 1 ? box.firstElementChild : null;
+      if (!target) return;
+      const pad = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const ratio = (box.clientWidth - pad) / (box.scrollWidth - pad);
+      // 몇 픽셀 넘치는 정도(펼침 표시의 회전 같은 것)는 줄일 일이 아니다.
+      if (ratio >= .6 && ratio < .97) jobs.push({ box, target, ratio });
+    });
+    const apply = job => { job.target.style.setProperty('--fit', Math.floor(job.ratio * 1000 - 4) / 1000); job.target.setAttribute('data-fit', ''); };
+    jobs.forEach(apply);
+    // 줄인 뒤에도 조금 넘치면(안쪽 최소 너비 때문에) 남은 만큼 한 번 더 줄인다.
+    for (let pass = 0; pass < 2; pass++) {
+      const left = jobs.filter(job => job.box.scrollWidth > job.box.clientWidth + 1);
+      left.forEach(job => { job.ratio *= job.box.clientWidth / job.box.scrollWidth; });
+      left.forEach(apply);
+    }
+  }
   t(fn, ms) { const id = setTimeout(() => { this.timers = this.timers.filter(x => x !== id); fn(); }, this.reduced ? 0 : ms); this.timers.push(id); }
   clearTimers() { this.timers.forEach(clearTimeout); this.timers = []; }
   sleep(ms) { return new Promise(r => setTimeout(r, this.reduced ? 0 : ms)); }
@@ -164,10 +203,17 @@ class InteractivePost {
     const current = this.items.findLast(item => item.slide.getBoundingClientRect().top <= Math.max(this.offset, innerHeight * .3)) || this.items[0];
     if (current === this.active) return;
     this.active?.link.removeAttribute('aria-current');
+    // 장이 바뀌면 지난 장의 목록은 접는다.
+    if (this.active && this.active.group !== current.group) this.active.group.open = false;
     this.active = current;
     current.link.setAttribute('aria-current', 'location');
     current.group.open = true;
-    document.getElementById('chapter-name').textContent = current.slide.dataset.ch || '표지';
+    // 도구 줄에는 장 번호와 이름을 나눠 적는다. 표지는 00번이다.
+    const chapter = current.slide.dataset.ch || '00 표지', cut = chapter.indexOf(' ');
+    const no = document.createElement('span'), name = document.createElement('span');
+    no.textContent = cut > 0 ? chapter.slice(0, cut) : '';
+    name.textContent = cut > 0 ? chapter.slice(cut + 1) : chapter;
+    document.getElementById('chapter-name').replaceChildren(no, name);
     const rect = current.link.getBoundingClientRect(), box = this.nav.getBoundingClientRect();
     if (rect.bottom > box.bottom || rect.top < box.top) this.nav.scrollTop += rect.top - box.top - 70;
   }

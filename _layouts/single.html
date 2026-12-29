@@ -58,10 +58,68 @@ layout: default
               }
               button.addEventListener('click', function () { show(!nav.classList.contains('is-open')); });
               nav.addEventListener('click', function (event) { if (event.target.closest('.toc__menu a')) show(false); });
+
+              // 강의 목차와 같은 구조로 만든다: 큰 제목은 번호 칸과 이름으로 나누고,
+              // 작은 제목은 지금 읽는 큰 제목 아래에서만 펼친다.
+              var menu = nav.querySelector('.toc__menu');
+              if (!menu) return;
+              var tops = [].slice.call(menu.children);
+              var numbered = /^\d+[.)]?\s+\S/;
+              var hasNumbers = tops.some(function (item) { return numbered.test(item.textContent.trim()); });
+              tops.forEach(function (item, index) {
+                var link = item.firstElementChild;
+                if (!link || link.tagName !== 'A') return;
+                var text = link.textContent.trim();
+                var found = text.match(/^(\d+)[.)]?\s+(.*)$/);
+                var number = found ? found[1] : (hasNumbers ? '' : String(index + 1));
+                var no = document.createElement('span');
+                var name = document.createElement('span');
+                no.className = 'toc__no';
+                no.textContent = number.length === 1 ? '0' + number : number;
+                name.textContent = found ? found[2] : text;
+                link.textContent = '';
+                link.appendChild(no);
+                link.appendChild(name);
+              });
+              function open(current) {
+                tops.forEach(function (item) { item.classList.toggle('is-current', item === current); });
+              }
+              menu.classList.add('toc__menu--grouped');
+              open(tops[0]);
+              menu.addEventListener('gumshoeActivate', function (event) {
+                var item = event.target;
+                while (item && item.parentElement !== menu) item = item.parentElement;
+                if (item) open(item);
+              });
             })();
           </script>
         {% endif %}
         {{ content }}
+        <script>
+          // 본문보다 넓은 표는 가로로 밀지 않아도 되게 본문 너비에 맞춰 줄인다.
+          // 60% 아래로 줄여야 하는 좁은 화면에서는 글자가 너무 작아지므로 그대로 두고 가로로 민다.
+          (function () {
+            var content = document.currentScript.parentElement;
+            var tables = [].slice.call(content.querySelectorAll('table'));
+            if (!tables.length || !window.ResizeObserver) return;
+            function fit() {
+              tables.forEach(function (table) { table.style.zoom = ''; });
+              var jobs = [];
+              tables.forEach(function (table) {
+                var ratio = table.clientWidth / table.scrollWidth;
+                if (ratio >= .6 && ratio < .97) jobs.push([table, ratio]);
+              });
+              jobs.forEach(function (job) { job[0].style.zoom = Math.floor(job[1] * 1000 - 4) / 1000; });
+            }
+            var width = 0;
+            new ResizeObserver(function () {
+              if (Math.abs(content.clientWidth - width) < 2) return;
+              width = content.clientWidth;
+              fit();
+            }).observe(content);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+          })();
+        </script>
         {% if page.link %}<div><a href="{{ page.link }}" class="btn btn--primary">{{ site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}
       </section>
 

@@ -457,16 +457,43 @@
     }
   }
 
+  // 강의 목차와 같은 구조: 큰 제목은 번호 칸과 이름, 작은 제목은 이름의 시작점에 맞춘다.
+  > li > a {
+    display: flex;
+    gap: 8px;
+  }
+
   li ul > li a {
-    padding-left: 20px;
+    padding-left: 40px;
   }
 
   li ul li ul > li a {
-    padding-left: 32px;
+    padding-left: 52px;
   }
 
   li ul li ul li ul > li a {
-    padding-left: 44px;
+    padding-left: 64px;
+  }
+}
+
+.toc__no {
+  flex: 0 0 24px;
+  color: $blog-muted;
+  font-family: "Fira Mono", "D2Coding", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+// 지금 읽는 큰 제목만 굵게 하고 그 아래 작은 제목을 펼친다.
+.toc__menu--grouped {
+  > li.is-current > a {
+    font-weight: 700;
+  }
+
+  @include breakpoint($large) {
+    > li:not(.is-current) > ul {
+      display: none;
+    }
   }
 }
 

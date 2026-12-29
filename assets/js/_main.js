@@ -55,7 +55,12 @@ $(document).ready(function() {
 
   // Smooth scrolling
   var scroll = new SmoothScroll('a[href*="#"]', {
-    offset: 20,
+    // 고정된 헤더(강의 화면은 도구 줄까지) 아래에 제목이 오게 한다.
+    offset: function () {
+      var masthead = document.querySelector(".masthead");
+      var tools = document.querySelector(".reader-tools");
+      return (masthead ? masthead.offsetHeight : 0) + (tools ? tools.offsetHeight : 20);
+    },
     speed: 400,
     speedAsDuration: true,
     durationMax: 500
@@ -73,7 +78,11 @@ $(document).ready(function() {
       nestedClass: "active", // applied to the parent items
 
       // Offset & reflow
-      offset: 20, // how far from the top of the page to activate a content area
+      // how far from the top of the page to activate a content area: just below the fixed header
+      offset: function () {
+        var masthead = document.querySelector(".masthead");
+        return (masthead ? masthead.offsetHeight : 0) + 28;
+      },
       reflow: true, // if true, listen for reflows
 
       // Event support

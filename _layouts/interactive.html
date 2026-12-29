@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-<link rel="stylesheet" href="{{ '/assets/css/interactive-post.css' | relative_url }}?v=shell-5">
+<link rel="stylesheet" href="{{ '/assets/css/interactive-post.css' | relative_url }}?v=shell-8">
 <div id="main" class="reader" role="main">
   {% include blog-sidebar.html %}
   <article class="deck"{% if page.lecture %} data-lecture="{{ page.lecture | relative_url }}"{% endif %}>
@@ -42,4 +42,4 @@ layout: default
 <script defer src="{{ page.lecture | append: 'tracks.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/lecture.js' | relative_url }}?v=slide-audio-2"></script>
 {% endif %}
-<script defer src="{{ '/assets/js/interactive-post.js' | relative_url }}?v=shell-2"></script>
+<script defer src="{{ '/assets/js/interactive-post.js' | relative_url }}?v=shell-4"></script>
