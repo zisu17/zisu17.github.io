@@ -1,6 +1,6 @@
 ---
 title: "[Robotics] MicroDuck의 앞구르기 학습과 평가"
-excerpt: "MicroDuck의 앞구르기 정책을 6,543회 학습했다. 체크포인트마다 착지 후 머리 자세와 뒤로 기운 상태에서의 성공 여부를 비교하고 걷는 중에 앞구르기로 전환했다."
+excerpt: "MicroDuck이 앞구르기를 마친 뒤 어떤 자세로 서는지 비교한다. 뒤로 기울어진 자세에서 구르는 장면과 걷다가 구르고 다시 걷는 장면도 담는다."
 
 nav_section: physical-ai
 nav_topic: robotics

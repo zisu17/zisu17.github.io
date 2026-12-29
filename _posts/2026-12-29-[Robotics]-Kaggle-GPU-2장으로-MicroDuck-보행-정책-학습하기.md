@@ -1,6 +1,6 @@
 ---
 title: "[Robotics] Kaggle을 활용한 MicroDuck 강화학습과 시뮬레이션"
-excerpt: "Kaggle T4 GPU 2장으로 MicroDuck의 평지 보행 정책을 학습했다. PPO가 512개 환경에서 데이터를 수집하는 과정과 학습한 모델을 MuJoCo에서 실행해 보상과 실제 움직임을 비교한 결과를 정리한다."
+excerpt: "Kaggle에서 MicroDuck의 평지 보행 정책을 20회 학습하는 과정을 소개한다. MuJoCo에서 전진 명령을 줬을 때 로봇이 어떻게 움직이는지 영상과 학습 기록으로 살펴본다."
 
 nav_section: physical-ai
 nav_topic: robotics
