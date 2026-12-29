@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-<link rel="stylesheet" href="{{ '/assets/css/interactive-post.css' | relative_url }}?v=shell-4">
+<link rel="stylesheet" href="{{ '/assets/css/interactive-post.css' | relative_url }}?v=shell-5">
 <div id="main" class="reader" role="main">
   {% include blog-sidebar.html %}
   <article class="deck"{% if page.lecture %} data-lecture="{{ page.lecture | relative_url }}"{% endif %}>
@@ -10,7 +10,6 @@ layout: default
       <span id="chapter-name"></span>
       <button type="button" data-act="theme">{% include icon.html name="moon" size=16 %}<span data-theme-label>어둡게</span></button>
       <button type="button" data-act="present">{% include icon.html name="slides" size=16 %}슬라이드 보기</button>
-      <div id="chapters" role="navigation" aria-label="본문 목차"><p class="reader-contents-title">On this page</p></div>
     </nav>
     {{ content }}
     {% if jekyll.environment == 'production' and site.comments.provider and page.comments %}
@@ -35,6 +34,7 @@ layout: default
 
 
   </article>
+  <nav id="chapters" aria-label="본문 목차"><p class="reader-contents-title">On this page</p></nav>
 </div>
 {% if page.lecture %}
 <link rel="stylesheet" href="{{ '/assets/css/lecture.css' | relative_url }}?v=slide-audio-2">
@@ -42,4 +42,4 @@ layout: default
 <script defer src="{{ page.lecture | append: 'tracks.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/lecture.js' | relative_url }}?v=slide-audio-2"></script>
 {% endif %}
-<script defer src="{{ '/assets/js/interactive-post.js' | relative_url }}?v=shell-1"></script>
+<script defer src="{{ '/assets/js/interactive-post.js' | relative_url }}?v=shell-2"></script>

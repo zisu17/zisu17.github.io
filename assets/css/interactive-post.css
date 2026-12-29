@@ -69,16 +69,15 @@ body[data-mode=present] [data-stage]{width:1280px!important;max-width:none!impor
 @media print{[data-doc],[data-hud]{display:none!important}html.deck-ready [data-step],html.deck-ready [data-tl],html.deck-ready [data-after],html.deck-ready [data-rs]{opacity:1!important;transform:none!important}html.deck-ready [data-grow]{transform:none!important}[data-slide]{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 /* Blog shell */
-/* 왼쪽 메뉴의 너비와 간격은 블로그의 다른 화면과 같은 값(--shell-*)을 쓴다.
-   가로로 넓은 도해의 글자가 읽히도록 본문은 남은 너비를 모두 쓰고, 목차는 도구 줄의 버튼으로 연다. */
+/* 열 너비와 간격은 블로그의 다른 화면과 같은 값(--shell-*)을 쓴다: 왼쪽 메뉴, 본문, 오른쪽 목차. */
 .layout--interactive { --header: 88px; --side-font: -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Montserrat,Pretendard,sans-serif; padding-top:0 }
 #main.reader {
-  display:grid; grid-template-columns:var(--shell-side) minmax(0,1fr);
+  display:grid; grid-template-columns:var(--shell-side) minmax(0,1fr) var(--shell-side);
   align-items:start; gap:0 var(--shell-gap); margin:0 auto;
   padding:calc(var(--header) + 40px) var(--shell-pad) 0; animation:none;
 }
 #main.reader::before,#main.reader::after {display:none}
-.reader > .blog-sidebar {
+.reader > .blog-sidebar, #chapters {
   position:sticky; top:calc(var(--header) + 24px); width:auto;
   max-height:calc(100vh - var(--header) - 48px);
 }
@@ -100,14 +99,8 @@ body[data-mode=present] [data-stage]{width:1280px!important;max-width:none!impor
 .reader-tools [data-act=present],.reader-tools [data-act=present]:hover {gap:8px;padding:0 16px;font-weight:700;background:#E86A16;color:#221100}
 .reader-tools svg {flex:none}
 #chapter-name {flex:1;min-width:0;color:var(--ink)}
-/* 목차: 목차 버튼 아래에 열린다. 왼쪽 메뉴와 같은 제목과 항목 규칙을 쓰고 지금 위치는 주황 글자로만 나타낸다. */
-#chapters {
-  display:none;position:absolute;top:calc(100% - 8px);left:0;
-  width:min(340px,92vw);max-height:calc(100dvh - var(--header) - 84px);padding:16px;
-  overflow:auto;scrollbar-width:none;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:8px;
-  box-shadow:0 6px 24px #0002;z-index:110;font:500 13.5px/20px var(--side-font);color:#000;
-}
-#chapters.open {display:block}
+/* 오른쪽 목차: 왼쪽 메뉴와 같은 제목과 항목 규칙. 지금 위치는 주황 글자로만 나타낸다. */
+#chapters {overflow:auto;scrollbar-width:none;font:500 13.5px/20px var(--side-font);color:#000}
 #chapters::-webkit-scrollbar {display:none}
 .reader-contents-title {margin:0 0 4px;font-size:13.5px;line-height:20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.72)}
 #chapters details {padding-left:12px}
@@ -118,7 +111,7 @@ body[data-mode=present] [data-stage]{width:1280px!important;max-width:none!impor
 #chapters a {display:block;padding:3px 8px 3px 40px;border-radius:4px;text-decoration:none;color:inherit;word-break:keep-all}
 #chapters a:hover,#chapters summary:hover {color:#E86A16}
 #chapters a[aria-current] {color:#E86A16;font-weight:700}
-#contents-toggle {margin-left:-12px}
+#contents-toggle {display:none;margin-left:-12px}
 #contents-toggle[aria-expanded=true] {color:#E86A16}
 body:not([data-mode=present]) .reader [data-stage] {padding:38px clamp(16px,3vw,42px)!important}
 body:not([data-mode=present]) .reader #cover [data-stage] {padding-block:58px!important;gap:0}
@@ -134,11 +127,21 @@ body:not([data-mode=present]) .deck [data-tone=orange] [data-stage] {gap:24px}
 body[data-mode=present] :is(.masthead,.blog-sidebar,#chapters,.page__footer) {display:none!important}
 body[data-mode=present] #main.reader {display:block;padding:0}
 body[data-mode=present] [data-slide] {z-index:120}
+/* 세 열이 들어가지 않는 너비에서는 목차를 도구 줄의 버튼 아래에 연다. 위치는 버튼을 누를 때 스크립트가 잡는다. */
+@media(max-width:1279px){
+  #main.reader {grid-template-columns:var(--shell-side) minmax(0,1fr)}
+  #contents-toggle {display:inline-flex}
+  #chapters {
+    display:none;position:fixed;top:var(--pop-top,calc(var(--header) + 60px));left:var(--pop-left,var(--shell-pad));
+    width:min(340px,92vw);max-height:calc(100dvh - var(--pop-top,150px) - 16px);padding:16px;
+    background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:8px;box-shadow:0 6px 24px #0002;z-index:110;
+  }
+  #chapters.open {display:block}
+}
 @media(max-width:1023px){
   #main.reader {display:block;padding:calc(var(--header) + 8px) 0 0}
   .reader > .blog-sidebar {display:none}
   .reader-tools {min-height:52px;padding:0 var(--shell-pad) 8px}
-  #chapters {top:100%;left:var(--shell-pad);max-height:calc(100dvh - var(--header) - 68px)}
   #chapters summary {padding:10px 8px}
   #chapters a {padding:10px 8px 10px 40px}
 }

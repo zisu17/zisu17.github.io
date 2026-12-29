@@ -183,10 +183,18 @@ class InteractivePost {
     if (header) new ResizeObserver(measure).observe(header);
     this.nav = document.getElementById('chapters');
     const toggle = document.getElementById('contents-toggle');
+    // 좁은 화면에서 목차는 버튼 바로 아래에 뜬다. 도구 줄이 스크롤에 따라 움직이므로 버튼 위치에서 구한다.
+    const place = () => {
+      const box = toggle.getBoundingClientRect();
+      this.nav.style.setProperty('--pop-top', Math.round(box.bottom + 8) + 'px');
+      this.nav.style.setProperty('--pop-left', Math.round(box.left + 12) + 'px');
+    };
     const show = open => {
+      if (open) place();
       toggle.setAttribute('aria-expanded', String(open));
       this.nav.classList.toggle('open', open);
     };
+    addEventListener('scroll', () => { if (this.nav.classList.contains('open')) place(); }, {passive:true});
     toggle.onclick = () => show(!this.nav.classList.contains('open'));
     document.addEventListener('click', e => {
       if (!toggle.contains(e.target) && !e.target.closest('#chapters summary')) show(false);
