@@ -20,6 +20,11 @@ layout: default
       </button>
     </nav>
     {{ content }}
+    {% if jekyll.environment == 'production' and site.comments.provider and page.comments %}
+      <div data-doc>
+        {% include comments.html %}
+      </div>
+    {% endif %}
     <button type="button" data-doc="1" data-top="1" data-act="top" aria-label="맨 위로" style="position:fixed;right:28px;bottom:28px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer;z-index:190;transition:opacity .2s" style-hover="background:var(--acc);border-color:var(--acc);color:#221100">↑</button>
 
 <!-- 슬라이드 보기 HUD -->
