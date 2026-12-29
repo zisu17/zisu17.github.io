@@ -1,6 +1,12 @@
-<aside class="sidebar sticky blog-sidebar{% if include.dashboard %} home-dashboard__nav{% endif %}" aria-label="블로그 카테고리">
+{% assign lecture_nav = false %}
+{% if page.lecture_index or page.layout == "interactive" %}{% assign lecture_nav = true %}{% endif %}
+<aside class="sidebar sticky blog-sidebar{% if include.dashboard %} home-dashboard__nav{% endif %}" aria-label="{% if lecture_nav %}강의 분야{% else %}블로그 카테고리{% endif %}">
   {% include author-profile.html %}
   <div class="sidebar-section">
-    {% include nav_list nav="categories" %}
+    {% if lecture_nav %}
+      {% include lecture-nav.html %}
+    {% else %}
+      {% include nav_list nav="categories" %}
+    {% endif %}
   </div>
 </aside>

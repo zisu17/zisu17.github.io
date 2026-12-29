@@ -1,7 +1,14 @@
-{% assign data_posts = site.posts | where: "nav_section", "data" %}
-{% assign engineering_posts = site.posts | where: "nav_section", "engineering" %}
-{% assign physical_ai_posts = site.posts | where: "nav_section", "physical-ai" %}
-{% assign project_posts = site.posts | where: "nav_section", "projects" %}
+{% comment %}강의 탭에서는 분야별 개수를 강의만 센다.{% endcomment %}
+{% assign panel_posts = site.posts %}
+{% assign panel_label = "글" %}
+{% if page.lecture_index %}
+  {% assign panel_posts = site.posts | where: "layout", "interactive" %}
+  {% assign panel_label = "강의" %}
+{% endif %}
+{% assign data_posts = panel_posts | where: "nav_section", "data" %}
+{% assign engineering_posts = panel_posts | where: "nav_section", "engineering" %}
+{% assign physical_ai_posts = panel_posts | where: "nav_section", "physical-ai" %}
+{% assign project_posts = panel_posts | where: "nav_section", "projects" %}
 {% assign home_tags = "Spark,Iceberg,Airflow,dbt,PostgreSQL,Parquet,DuckDB,MCP,AI" | split: "," %}
 
 <section class="home-panel home-panel--search">
@@ -31,7 +38,7 @@
 </section>
 
 <section class="home-panel">
-  <header><h2>분야별 글</h2><span>전체 {{ site.posts | size }}편</span></header>
+  <header><h2>분야별 {{ panel_label }}</h2><span>전체 {{ panel_posts | size }}편</span></header>
   <div class="home-section-bar" role="img" aria-label="DATA {{ data_posts | size }}편, ENGINEERING {{ engineering_posts | size }}편, PHYSICAL AI {{ physical_ai_posts | size }}편, PROJECTS {{ project_posts | size }}편">
     <i style="--count: {{ data_posts | size }}"></i>
     <i style="--count: {{ engineering_posts | size }}"></i>

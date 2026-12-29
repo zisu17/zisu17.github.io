@@ -208,6 +208,11 @@ $home-aside-width-wide: 235px;
     background: $home-accent;
   }
 
+  // 0편인 분야는 막대에서 빼서 빈 틈이 남지 않게 한다.
+  i[style*="--count: 0"] {
+    display: none;
+  }
+
   i:nth-child(2) {
     background: rgba($home-accent, 0.5);
   }
@@ -346,6 +351,10 @@ $home-aside-width-wide: 235px;
   position: relative;
   padding: 1.4rem 0;
   border-bottom: 1px solid $home-line;
+
+  &[hidden] {
+    display: none;
+  }
 
   &__meta {
     display: flex;

@@ -3,6 +3,7 @@ title: "강의"
 description: "문서와 슬라이드로 볼 수 있는 강의 글 모음"
 layout: dashboard
 permalink: /lectures/
+lecture_index: true # 왼쪽 목록을 강의 전용으로 바꾼다
 author_profile: true
 sidebar:
   nav: "categories"
@@ -18,3 +19,41 @@ sidebar:
     {% include home-post-card.html post=post %}
   {% endfor %}
 </div>
+
+<script>
+  // 왼쪽 분야를 누르면 그 분야 강의만 남긴다. 주소의 # 뒤가 분야 이름이다.
+  (function () {
+    var cards = document.querySelectorAll('.home-post-list .home-post-card');
+    var links = document.querySelectorAll('[data-lecture-topic]');
+    if (!links.length) return;
+
+    function apply() {
+      var topic = decodeURIComponent(location.hash.slice(1));
+      var known = Array.prototype.some.call(links, function (link) {
+        return link.dataset.lectureTopic === topic;
+      });
+      if (!known) topic = '';
+      cards.forEach(function (card) {
+        card.hidden = topic !== '' && card.dataset.topic !== topic;
+      });
+      links.forEach(function (link) {
+        var on = link.dataset.lectureTopic === topic;
+        link.classList.toggle('active', on);
+        if (on) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    }
+
+    links.forEach(function (link) {
+      if (link.dataset.lectureTopic !== '') return;
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        history.pushState(null, '', location.pathname);
+        apply();
+      });
+    });
+    window.addEventListener('hashchange', apply);
+    window.addEventListener('popstate', apply);
+    apply();
+  })();
+</script>
