@@ -155,6 +155,10 @@ figure.tlv{display:block;padding:0}
 .tlv-bar-row .k{grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){.tlv *{transition:none !important;animation:none !important}}
+.text2sql-poster img{display:block;width:100%;height:auto;margin:0}
+.text2sql-poster>a{display:block;float:none !important;width:100% !important}
+.text2sql-poster>a>figure{display:block;width:100%;margin:0;padding:0}
+
 </style>
 
 ## 1. 들어가며
@@ -363,6 +367,16 @@ A4는 후보 선택 단계에서 5문항을 추가로 맞혔지만 기본 모드
 | Ossie 정의·Neo4j 게시·Graph MCP | 정의 승인 흐름, 계보, 검색과 실행용 스냅샷 | 나 (플러그인에는 연결 설정 포함) |
 
 가장 아쉬웠던 건 Graph MCP 검색이 최종 질문 처리 경로에 채택되지 않았다는 점이다. 최종 플러그인은 고정된 지표 사전과 컬럼 설명을 사용한다. Olist는 정의의 규모가 작고 실제 비교에서도 전체 정의를 제공한 조건이 2건 더 맞혔기 때문에 현재 데이터셋에서는 합리적인 선택이었다. A4는 내가 만든 플러그인에서는 제외했지만 팀 플러그인에는 기본 옵션으로 포함됐다. 두 플러그인의 평가 조건은 달라 직접 비교하지 않았다.
+
+
+<figure class="tlv text2sql-poster">
+  <img src="/assets/images/text2sql-study-retrospective/presentation-poster-2400.webp"
+       srcset="/assets/images/text2sql-study-retrospective/presentation-poster-960.webp 960w"
+       sizes="(max-width: 767px) 100vw, 750px"
+       width="960" height="1358" loading="lazy" decoding="async"
+       alt="Text-to-SQL 분석 에이전트 발표 포스터. 자연어 질문부터 지표 정의 조회, 되묻기, SQL 검증과 실행, 결과 제공까지의 흐름과 배송 지연 분석 예시가 담겨 있다.">
+  <figcaption class="tlv-cap">잇츠 스터디 5기 프로젝트 발표 포스터 · <a href="/assets/images/text2sql-study-retrospective/presentation-poster-2400.webp">크게 보기</a></figcaption>
+</figure>
 
 ---
 
