@@ -344,16 +344,16 @@ figure.tlv{display:block;padding:0}
 
 ## 6. 보행 중 앞구르기 전환
 
-이전 글의 3,999번 보행 모델로 3초 동안 전진한 뒤 추론 스크립트의 `trigger_behavior("roulade")`로 앞구르기 모델을 불렀다. 2초 뒤 보행 모델로 돌아오면 다시 0.4m/s 전진 명령을 줬다.
+이전 글의 3,999번 보행 모델로 3초 동안 전진한 뒤 추론 스크립트의 `trigger_behavior("roulade")`로 앞구르기 모델을 불렀다. 추론 스크립트는 기본으로 2초 뒤 보행 모델로 돌아온다. 두 모델 모두 1.2초 안에 몸통을 세웠다. 일어선 뒤 머리를 숙인 자세가 오래 이어지지 않도록 보행 모델로 돌아오는 시간을 1.4초로 줄였다. 보행 모델로 돌아오면 다시 0.4m/s 전진 명령을 줬다.
 
 <figure class="tlv tlv-shot" id="tlv-6-combo">
-<video src="/assets/images/microduck-roulade/walk-roulade-walk.mp4" poster="/assets/images/microduck-roulade/walk-roulade-walk-poster.jpg" width="960" height="560" controls muted playsinline preload="none" aria-label="MicroDuck이 걷다가 앞구르기를 하고 일어나 다시 걷는 영상"></video>
-<figcaption class="tlv-cap"><b>그림 4.</b> 걷는 도중 앞구르기를 실행하고 2초 뒤 다시 걷는다.</figcaption>
+<video src="/assets/images/microduck-roulade/walk-roulade-walk.mp4?v=4702c4c8" poster="/assets/images/microduck-roulade/walk-roulade-walk-poster.jpg?v=4702c4c8" width="960" height="560" controls muted playsinline preload="none" aria-label="MicroDuck이 걷다가 앞구르기를 하고 일어나 다시 걷는 영상"></video>
+<figcaption class="tlv-cap"><b>그림 4.</b> 걷는 도중 앞구르기를 실행하고 1.4초 뒤 다시 걷는다.</figcaption>
 </figure>
 
 5,000번과 6,542번 앞구르기 모델을 각각 두 조건에서 시험했다. 걷다가 1초 멈춘 뒤 구르는 조건과 걷는 도중 바로 구르는 조건이다. 모델과 조건마다 전환 시점을 0.06초씩 옮겨 아홉 번 실행했다.
 
-36번 모두 구른 뒤 넘어지지 않고 다시 걸었다. 앞구르기 학습은 정해진 자세에서 시작했는데 0.4m/s 명령으로 걷는 도중 모델을 바꿔도 구르기에 성공했다. 구른 뒤 4초 동안 이동한 거리는 평균 93cm였다. 머리를 숙인 채 착지하는 5,000번 모델도 보행으로 복귀했다.
+36번 모두 구른 뒤 넘어지지 않고 다시 걸었다. 앞구르기 학습은 정해진 자세에서 시작했는데 0.4m/s 명령으로 걷는 도중 모델을 바꿔도 구르기에 성공했다. 구른 뒤 4초 동안 이동한 거리는 평균 94cm였다. 머리를 숙인 채 착지하는 5,000번 모델도 보행으로 복귀했다.
 
 ---
 
