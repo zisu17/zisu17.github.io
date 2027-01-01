@@ -306,6 +306,23 @@ body:not([data-mode=present]) .deck {container-type:inline-size}
     --shell-side: clamp(200px, 18.75vw, 240px);
     --shell-gap: clamp(32px, calc(12.5vw - 96px), 64px);
   }}#main.reader{max-width:calc(1232px + 2 * var(--shell-pad));box-sizing:border-box;width:100%}body.layout--interactive{--header:0px}
+@media (pointer:coarse), (max-width:900px) {
+  .deck [data-hud-pill] {opacity:1!important; top:max(8px,env(safe-area-inset-top))!important}
+  .deck [data-hud-pill] [data-act=full] {display:block}
+  body[data-mode=present] [data-slide] {touch-action:manipulation}
+}
+@media (max-width:380px) {
+  .deck [data-hud-pill] button {font-size:12px!important;padding-inline:4px!important}
+  .deck [data-hud-pill] button:is([data-act=prev],[data-act=next]) {font-size:20px!important;width:38px!important}
+  .deck [data-hud-count] {min-width:52px!important;font-size:12px!important}
+}
+body.trip-clean [data-hud],body.trip-clean [data-bar] {display:none!important}
+.trip-hint {
+  position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  padding:9px 14px;background:#202020e6;color:white;border-radius:20px;white-space:nowrap;
+  font:500 13px Pretendard,sans-serif;z-index:300;pointer-events:none;
+}
+
 </style></head><body class="layout--interactive">
 
 <div id="main" class="reader" role="main">
@@ -972,6 +989,83 @@ class InteractivePost {
 }
 
 
-new InteractivePost().start();
+class TripSlides extends InteractivePost {
+  start() {
+    super.start();
+    this.toolbar = document.querySelector('[data-hud-pill]');
+    this.fullButton = this.toolbar.querySelector('[data-act=full]');
+    this.mobile = matchMedia('(pointer: coarse), (max-width: 900px)');
+    this.hint = document.createElement('div');
+    this.hint.className = 'trip-hint';
+    this.hint.setAttribute('role', 'status');
+    this.hint.hidden = true;
+    document.body.append(this.hint);
+    const sync = () => this.setFull(Boolean(document.fullscreenElement || document.webkitFullscreenElement));
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+  }
+
+  setFull(active) {
+    this.full = active;
+    this.fullButton.textContent = active ? '화면 축소' : '전체 화면';
+    this.fullButton.setAttribute('aria-pressed', String(active));
+    const compact = active && this.mobile.matches;
+    document.body.classList.toggle('trip-clean', compact);
+    clearTimeout(this.hintTimer);
+    this.hint.hidden = !compact;
+    if (compact) {
+      this.hint.textContent = '좌우를 눌러 이동 · 가운데를 눌러 메뉴 보기';
+      this.hintTimer = setTimeout(() => { this.hint.hidden = true; }, 2600);
+    }
+    this.fit();
+  }
+
+  async fullscreen() {
+    const root = document.documentElement;
+    const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      await exit.call(document);
+    } else if (this.full) {
+      this.setFull(false);
+    } else {
+      if (request) {
+        try {
+          await request.call(root);
+          return;
+        } catch {
+          // Some embedded browsers expose the API but refuse the request.
+        }
+      }
+      if (this.presenting()) this.setFull(true);
+    }
+  }
+
+  click(event) {
+    if (!this.presenting() || !event.detail || event.defaultPrevented ||
+        event.target.closest('a,button,input,label,select,textarea,summary,video,[data-hud],[data-act],[data-goto],[data-nav],[data-focus],[data-tab]')) {
+      return super.click(event);
+    }
+    if (!this.mobile.matches || !window.getSelection().isCollapsed) return;
+    const x = event.clientX / innerWidth;
+    if (x < 0.35) this.go(this.cur - 1);
+    else if (x > 0.65) this.next();
+    else {
+      document.body.classList.toggle('trip-clean');
+      this.hint.hidden = true;
+    }
+  }
+
+  browse() {
+    if (document.webkitFullscreenElement && !document.fullscreenElement) {
+      document.webkitExitFullscreen();
+    }
+    this.setFull(false);
+    super.browse();
+  }
+}
+
+new TripSlides().start();
+
 
 </script></body></html>
